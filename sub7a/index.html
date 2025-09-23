@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>مسبحة إلكترونية</title>
+    <link rel="stylesheet" href="index.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;700&family=Dosis:wght@700&display=swap" rel="stylesheet">
+    <script type="importmap">
+      {
+        "imports": {
+          "@google/genai": "https://esm.sh/@google/genai@^0.7.0"
+        }
+      }
+    </script>
+    <script type="module" src="index.tsx"></script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body data-theme="dark">
+
+    <div class="app-container">
+        <header class="top-bar">
+            <button id="dhikr-select-button" class="icon-button" aria-label="فتح قائمة الأذكار">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+            </button>
+            <div class="icon-controls">
+                <button id="reminders-button" class="icon-button" aria-label="فتح التذكيرات">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6z"/></svg>
+                </button>
+                <button id="history-button" class="icon-button" aria-label="فتح السجل التاريخي">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.25 2.52.77-1.28-3.52-2.09V8H12z"/></svg>
+                </button>
+                <button id="stats-button" class="icon-button" aria-label="فتح الإحصائيات">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M3 12h2v9H3v-9zm4-3h2v12H7V9zm4-3h2v15h-2V6zm4-3h2v18h-2V3z"/></svg>
+                </button>
+                <button id="adhkar-button" class="icon-button" aria-label="فتح الأذكار">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 16H5V4h3v5l2-1.5L12 9V4h7v14z"/></svg>
+                </button>
+                 <button id="settings-button" class="icon-button" aria-label="فتح الإعدادات">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M19.43 12.98c.04-.32.07-.64.07-.98s-.03-.66-.07-.98l2.11-1.65c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.3-.61-.22l-2.49 1c-.52-.4-1.08-.73-1.69-.98l-.38-2.65C14.46 2.18 14.25 2 14 2h-4c-.25 0-.46.18-.49.42l-.38 2.65c-.61.25-1.17.59-1.69.98l-2.49-1c-.23-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64l2.11 1.65c-.04.32-.07.65-.07.98s.03.66.07.98l-2.11 1.65c-.19.15-.24.42-.12.64l2 3.46c.12.22.39.3.61.22l2.49-1c.52.4 1.08.73 1.69.98l.38 2.65c.03.24.24.42.49.42h4c.25 0 .46-.18.49.42l.38-2.65c.61-.25 1.17-.59 1.69.98l2.49 1c.23.09.49 0 .61.22l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.65zM12 15.5c-1.93 0-3.5-1.57-3.5-3.5s1.57-3.5 3.5-3.5 3.5 1.57 3.5 3.5-1.57 3.5-3.5 3.5z"/></svg>
+                </button>
+                <button id="reset-button" class="icon-button" aria-label="إعادة ضبط">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 6v3l4-4-4-4v3c-4.42 0-8 3.58-8 8 0 1.57.46 3.03 1.24 4.26L6.7 14.8c-.45-.83-.7-1.79-.7-2.8 0-3.31 2.69-6 6-6zm6.76 1.74L17.3 9.2c.44.84.7 1.79.7 2.8 0 3.31-2.69 6-6 6v-3l-4 4 4 4v-3c4.42 0 8-3.58 8-8 0-1.57-.46-3.03-1.24-4.26z"/></svg>
+                </button>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div class="counter-wrapper" aria-label="اضغط هنا للتسبيح">
+                <div id="dhikr-background-text" class="dhikr-background-text"></div>
+                <div id="counter" class="display" aria-live="polite">00</div>
+            </div>
+
+             <div class="goal-status">
+                <div id="goal-display" class="goal-display"></div>
+                <div class="progress-container">
+                    <div id="progress-bar" class="progress-bar"></div>
+                </div>
+            </div>
+            
+            <div id="dhikr-scroller-container" class="dhikr-scroller-container" aria-label="قائمة الأذكار الأساسية"></div>
+        </main>
+
+        <footer class="bottom-bar">
+            <div class="bottom-controls-wrapper">
+                <button id="sound-toggle-button" class="icon-button" aria-label="تبديل الصوت"></button>
+                <button id="vibration-toggle-button" class="icon-button" aria-label="تبديل الاهتزاز"></button>
+                <button id="ambient-toggle-button" class="icon-button" aria-label="تبديل الصوت المحيطي"></button>
+            </div>
+        </footer>
+    </div>
+    
+    <!-- Modals -->
+    <div id="settings-modal" class="modal-overlay" aria-hidden="true">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+            <h2 id="settings-title">الإعدادات</h2>
+            <div class="setting-item">
+                <label for="theme-select">المظهر:</label>
+                <select id="theme-select">
+                    <option value="dark">داكن</option>
+                    <option value="light">فاتح</option>
+                    <option value="ocean">محيط</option>
+                    <option value="forest">غابة</option>
+                    <option value="oasis">واحة</option>
+                </select>
+            </div>
+            <hr class="divider">
+            <h3>أنماط الاهتزاز المخصصة</h3>
+            <div class="setting-item horizontal">
+                <label>عند الوصول للهدف:</label>
+                <button id="set-goal-vibration-button" class="modal-secondary-button">تعيين</button>
+            </div>
+            <div class="setting-item horizontal">
+                <label>عند التصفير:</label>
+                <button id="set-reset-vibration-button" class="modal-secondary-button">تعيين</button>
+            </div>
+
+            <hr class="divider">
+            <h3>التنبيهات والاهتزاز</h3>
+            <div class="setting-item">
+                <label for="notification-sound-select">نغمة الإشعار:</label>
+                <select id="notification-sound-select">
+                    <option value="ding">رنين</option>
+                    <option value="bell">جرس</option>
+                    <option value="subtle">خافت</option>
+                    <option value="none">بدون صوت</option>
+                </select>
+            </div>
+            <div class="setting-item">
+                <label for="vibration-intensity-slider">شدة اهتزاز النقر:</label>
+                <input type="range" id="vibration-intensity-slider" min="0" max="100" step="5">
+            </div>
+
+            <p class="app-version">الإصدار 2.3.0</p>
+            <button id="close-settings" class="modal-close-button" aria-label="إغلاق الإعدادات">&times;</button>
+        </div>
+    </div>
+    
+    <div id="dhikr-list-modal" class="modal-overlay" aria-hidden="true">
+         <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="dhikr-list-title">
+             <h2 id="dhikr-list-title">قائمة الأذكار</h2>
+             <div class="setting-item">
+                <label>اختر الذكر:</label>
+                <div id="dhikr-list" class="dhikr-list"></div>
+            </div>
+            <hr class="divider">
+             <h3>إضافة ذكر جديد</h3>
+             <input type="text" id="new-dhikr-input" placeholder="اكتب الذكر هنا..." aria-label="إدخال ذكر جديد">
+             <button id="save-new-dhikr-button" class="modal-action-button">إضافة وحفظ</button>
+             <button id="ai-suggest-button" class="modal-secondary-button full-width">اقتراح بالذكاء الاصطناعي</button>
+             <button id="close-dhikr-list" class="modal-close-button" aria-label="إغلاق قائمة الأذكار">&times;</button>
+        </div>
+    </div>
+
+    <div id="goal-reached-modal" class="modal-overlay" aria-hidden="true">
+        <div class="modal-content text-center" role="dialog" aria-modal="true" aria-labelledby="goal-reached-title">
+            <h2 id="goal-reached-title">🎉 ما شاء الله! 🎉</h2>
+            <p>لقد أنجزت هدفك اليومي لهذا الذكر.</p>
+            <button id="close-goal-modal" class="modal-action-button">متابعة</button>
+        </div>
+    </div>
+
+    <div id="set-goal-modal" class="modal-overlay" aria-hidden="true">
+        <div class="modal-content text-center" role="dialog" aria-modal="true" aria-labelledby="set-goal-title">
+            <h2 id="set-goal-title">تحديد الهدف</h2>
+            <p id="set-goal-dhikr-name" class="dhikr-to-edit"></p>
+            <div class="setting-item">
+                <label for="set-goal-input">الهدف اليومي:</label>
+                <input type="number" id="set-goal-input" min="1" placeholder="100">
+            </div>
+            <button id="set-goal-save-button" class="modal-action-button">حفظ الهدف</button>
+            <button id="close-set-goal-modal" class="modal-close-button" aria-label="إغلاق">&times;</button>
+        </div>
+    </div>
+
+    <div id="stats-modal" class="modal-overlay" aria-hidden="true">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="stats-title">
+            <h2 id="stats-title">الإحصائيات</h2>
+            <div class="stats-controls">
+                <select id="stats-dhikr-select" aria-label="اختر الذكر لعرض الإحصائيات"></select>
+                <div id="stats-period-tabs" class="stats-tabs">
+                    <button data-period="daily" class="active">يومي</button>
+                    <button data-period="weekly">أسبوعي</button>
+                    <button data-period="monthly">شهري</button>
+                </div>
+            </div>
+            <div class="stats-body">
+                <p id="stats-display">الإجمالي: 0</p>
+                <div class="stats-chart-container">
+                    <div id="stats-chart-bar" class="stats-chart-bar"></div>
+                    <span id="stats-chart-label" class="stats-chart-label"></span>
+                </div>
+                 <p id="stats-goal-display" class="stats-goal-display">الهدف: 0</p>
+            </div>
+            <button id="close-stats" class="modal-close-button" aria-label="إغلاق الإحصائيات">&times;</button>
+        </div>
+    </div>
+
+    <div id="adhkar-modal" class="modal-overlay" aria-hidden="true">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="adhkar-title">
+            <h2 id="adhkar-title">أذكار وأدعية</h2>
+            <div class="adhkar-list">
+                
+            </div>
+            <button id="ai-suggest-adhkar-button" class="modal-secondary-button full-width">اقتراح دعاء بالذكاء الاصطناعي</button>
+            <button id="close-adhkar" class="modal-close-button" aria-label="إغلاق الأذكار">&times;</button>
+        </div>
+    </div>
+    
+    <div id="vibration-pattern-modal" class="modal-overlay" aria-hidden="true">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="vibration-pattern-title">
+            <h2 id="vibration-pattern-title">تعديل نمط الاهتزاز</h2>
+            <div class="setting-item">
+                <label for="vibration-pattern-input">نمط الاهتزاز:</label>
+                <input type="text" id="vibration-pattern-input" placeholder="e.g., 100, 50, 100" dir="ltr">
+                <p class="setting-note">أدخل أرقامًا (مللي ثانية) مفصولة بفواصل. الرقم الأول للاهتزاز، الثاني للراحة، وهكذا.</p>
+            </div>
+            <div class="modal-button-group">
+                <button id="test-vibration-pattern-button" class="modal-secondary-button">تجربة</button>
+                <button id="reset-vibration-pattern-button" class="modal-tertiary-button">إعادة للوضع الافتراضي</button>
+            </div>
+            <button id="save-vibration-pattern-button" class="modal-action-button">حفظ النمط</button>
+            <button id="close-vibration-pattern-modal" class="modal-close-button" aria-label="إغلاق">&times;</button>
+        </div>
+    </div>
+
+    <div id="gemini-modal" class="modal-overlay" aria-hidden="true">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="gemini-title">
+            <h2 id="gemini-title">اقتراح ذكر بالذكاء الاصطناعي</h2>
+            <div class="setting-item">
+                <label for="gemini-prompt-input">اكتب موضوع الذكر (مثال: للرزق، للطمأنينة):</label>
+                <input type="text" id="gemini-prompt-input" placeholder="اكتب الموضوع هنا...">
+            </div>
+            <button id="gemini-generate-button" class="modal-action-button">
+                <span class="button-text">توليد</span>
+                <div class="loader" style="display: none;"></div>
+            </button>
+            <div id="gemini-results-container" class="gemini-results"></div>
+            <button id="close-gemini-modal" class="modal-close-button" aria-label="إغلاق">&times;</button>
+        </div>
+    </div>
+
+    <div id="reset-confirm-modal" class="modal-overlay" aria-hidden="true">
+        <div class="modal-content text-center" role="dialog" aria-modal="true" aria-labelledby="reset-confirm-title">
+            <h2 id="reset-confirm-title">تأكيد التصفير</h2>
+            <p>هل أنت متأكد أنك تريد تصفير العداد؟</p>
+            <div class="modal-button-group">
+                <button id="reset-confirm-no" class="modal-secondary-button">لا</button>
+                <button id="reset-confirm-yes" class="modal-action-button danger">نعم، قم بالتصفير</button>
+            </div>
+            <button id="close-reset-confirm-modal" class="modal-close-button" aria-label="إغلاق">&times;</button>
+        </div>
+    </div>
+
+     <div id="delete-dhikr-confirm-modal" class="modal-overlay" aria-hidden="true">
+        <div class="modal-content text-center" role="dialog" aria-modal="true" aria-labelledby="delete-dhikr-title">
+            <h2 id="delete-dhikr-title">تأكيد الحذف</h2>
+            <p>هل أنت متأكد أنك تريد حذف هذا الذكر؟</p>
+            <p id="delete-dhikr-name" class="dhikr-to-delete"></p>
+            <p class="setting-note danger-note">سيتم حذف هذا الذكر وجميع البيانات المرتبطة به نهائيًا.</p>
+            <div class="modal-button-group">
+                <button id="delete-dhikr-no" class="modal-secondary-button">لا</button>
+                <button id="delete-dhikr-yes" class="modal-action-button danger">نعم، قم بالحذف</button>
+            </div>
+            <button id="close-delete-dhikr-modal" class="modal-close-button" aria-label="إغلاق">&times;</button>
+        </div>
+    </div>
+
+    <div id="history-modal" class="modal-overlay" aria-hidden="true">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="history-title">
+            <h2 id="history-title">السجل التاريخي</h2>
+            <div id="history-content" class="history-content"></div>
+            <button id="close-history" class="modal-close-button" aria-label="إغلاق السجل">&times;</button>
+        </div>
+    </div>
+
+    <div id="reminders-modal" class="modal-overlay" aria-hidden="true">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="reminders-title">
+            <h2 id="reminders-title">التذكيرات</h2>
+            <p id="reminders-permission-status" class="setting-note"></p>
+            <button id="show-how-to-notifications-button" class="link-button" style="display: none;">كيفية تفعيل الإشعارات؟</button>
+            <div id="reminders-list" class="reminders-list"></div>
+            <button id="add-reminder-button" class="modal-action-button">إضافة تذكير جديد</button>
+            <button id="close-reminders-modal" class="modal-close-button" aria-label="إغلاق">&times;</button>
+        </div>
+    </div>
+
+    <div id="add-reminder-modal" class="modal-overlay" aria-hidden="true">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="add-reminder-title">
+            <h2 id="add-reminder-title">إضافة تذكير</h2>
+            <div class="setting-item">
+                <label for="reminder-dhikr-select">الذكر:</label>
+                <select id="reminder-dhikr-select"></select>
+            </div>
+            <div class="setting-item">
+                <label for="reminder-time-input">الوقت:</label>
+                <input type="time" id="reminder-time-input">
+            </div>
+            <button id="save-reminder-button" class="modal-action-button">حفظ التذكير</button>
+            <button id="close-add-reminder-modal" class="modal-close-button" aria-label="إغلاق">&times;</button>
+        </div>
+    </div>
+
+    <div id="how-to-notifications-modal" class="modal-overlay" aria-hidden="true">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="how-to-title">
+            <h2 id="how-to-title">كيفية تفعيل الإشعارات</h2>
+            <div class="instructions-content">
+                <p>لإعادة تفعيل الإشعارات بعد حظرها، يرجى اتباع التعليمات الخاصة بمتصفحك:</p>
+                <ul class="instructions-list">
+                    <li><strong>متصفح كروم/إيدج:</strong> انقر على أيقونة القفل (🔒) في شريط العنوان، ثم قم بتغيير إعداد "الإشعارات" إلى "سماح".</li>
+                    <li><strong>متصفح فايرفوكس:</strong> انقر على أيقونة القفل (🔒) في شريط العنوان، ثم بجانب "إرسال الإشعارات"، أزل علامة الحظر.</li>
+                    <li><strong>متصفح سفاري:</strong> اذهب إلى <strong>Safari &gt; تفضيلات &gt; مواقع الويب &gt; الإشعارات</strong>، ثم ابحث عن هذا الموقع وقم بتغيير الإذن إلى "سماح".</li>
+                </ul>
+                <p>قد تحتاج إلى إعادة تحميل الصفحة بعد تغيير الإعدادات.</p>
+            </div>
+            <button id="close-how-to-modal" class="modal-action-button">فهمت</button>
+            <button id="close-how-to-notifications-modal" class="modal-close-button" aria-label="إغلاق">&times;</button>
+        </div>
+    </div>
+
+    <div id="delete-reminder-confirm-modal" class="modal-overlay" aria-hidden="true">
+        <div class="modal-content text-center" role="dialog" aria-modal="true" aria-labelledby="delete-reminder-title">
+            <h2 id="delete-reminder-title">تأكيد الحذف</h2>
+            <p>هل أنت متأكد أنك تريد حذف هذا التذكير؟</p>
+            <div class="modal-button-group">
+                <button id="delete-reminder-no" class="modal-secondary-button">لا</button>
+                <button id="delete-reminder-yes" class="modal-action-button danger">نعم، قم بالحذف</button>
+            </div>
+            <button id="close-delete-reminder-modal" class="modal-close-button" aria-label="إغلاق">&times;</button>
+        </div>
+    </div>
+
+
+    <audio id="click-sound" src="data:audio/wav;base64,UklGRjIAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAYAAAA8v8h/f8K/f8O/P8F/v8O/P8I/P8B/f8O/P8B/v8=" preload="auto"></audio>
+    <audio id="ambient-sound" src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABgAZGF0YQAAAAA=" preload="auto" loop></audio>
+    <audio id="notification-sound-ding" src="data:audio/wav;base64,UklGRlIAAABXQVZFZm10IBAAAAABAAEAESsAABErAAACABgAZGF0YUgIAACA/38A//8A/38A//9/AP//f/9/AP8A/38A/wD/fwD/AP9/AP8A/38A/38A//9/AP//fwD//38A/wD/fwD/AP9/AP8A/38A/wD/f/9/AP8A/38A/wD/fwD/AP9/AP//fwD//3//fwD//38A/wD/f/9/AP8A/38A/38A/wD/fwD//38A//9/AP8A/38A/38A//9/AP8A/38A//9/AP8A/38A//8A//9/AP8A/38A//9/AP8A/wD/fwD//38A/wD/f/9/AP8A/38A//9/AP8A/38A/wD/fwD/AP9/AP8A/38A//9/AP8A/wD/fwD/AP9/AP8A/38A//9/AP8A/38A/wD/f/9/AP8A/38A//9/AP8A/38A//9/AP8A/38A/wD/fwD/AP9/AP8A/38A//9/AP8A/38A//8A/wD/fwD/AP9/AP8A/38A/wD/fwD/AP9/AP8A/38A/38A//9/AP8A/38A//9/AP8A/38A//9/AP8A/38A//8A/38A/wD/f/9/AP8A/wD/fwD/AP9/AP//fwD/AP9/AP//f/9/AP8A/38A/38A/wD/f/9/AP8A/38A//9/AP//fwD//38A//9/AP8A/wD/fwD/AP9/AP8A/38A/wD/f/9/AP8A/38A/38A/38A/wD/fwD//38A//9/AP8A/38A/wD/fwD/AP9/AP8A/38A/wD/fwD/AP9/AP8A/38A/wD/fwD//38A/wD/fwD/AP9/AP8A/38A/wD/fwD/AP9/AP8A/wD/fwD/AP9/AP8A/38A//9/AP8A/wD/fwD/AP9/AP8A/38A/wD/fwD/AP9/AP8A/wD/fwD/AP9/AP8A/wD/fwD/AP9/AP8A/38A//9/AP8A/wD/fwD/AP9/AP8A/38A//9/AP8A/wD/fwD/AP9/AP8A/wD/fwD/AP9/AP8A/wD/fwD/AP9/AP8A/38A/wD/fwD/AP9/AP8A/38A/wD/f/9/AP8A/38A/wD/fwD/AP9/AP8A/38A/wD/fwD/AP9/AP8A/wD/fwD/AP9/AP8A/wD/fwD/AP9/AP//fwD//38A/wD/f/9/AP8A/38A/wD/fwD/AP9/AP8A/wD/fwD/AP9/AP8A/38A/wD/f/9/AP8A/38A/wD/fwD/AP9/AP//fwD/AP9/AP8A/38A/wD/fwD/AP9/AP8A/wD/fwD/AP9/AP8A/38A/wD/f/9/AP8A/38A/wD/fwD/AP9/AP8A/38A/wD/fwD/AP9/AP//f/9/AP8A/38A//9/AP8A/38A//9/AP8A/38A//9/AP8A/38A/wD/fwD/AP9/AP8A/38A/wD/f/9/AP8A/38A//9/AP8A/38A/wD/fwD/AP9/AP8A/38A/wD/fwD/AP9/AP8A/38A//9/AP8A/38A//9/AP//f/9/AP8A/38A/wD/fwD/AP9/AP//fwD/AP9/AP//f/9/AP8A/38A/38A/wD/f/9/AP8A/38A//9/AP8A/38A/wD/fwD/AP9/AP8A/wD/fwD/AP9/AP8A/38A/38A/wD/fwD//38A//9/AP8A/38A//9/AP8A/38A/wD/fwD/AP9/AP8A/38A/38A/wD/fwD//38A//9/AP8A/38A/38A//9/AP8A/38A//9/AP8A/38A/wD/f/9/AP8A/38A//9/AP8A/38A//9/AP8A/wD/fwD/AP9/AP8A/38A/wD/fwD/AP9/AP8A/38A/wD/fwD/AP9/AP8A/38A/wD/f/9/AP8A/wD/fwD/AP9/AP8A/wD/fwD/AP9/AP8A/wD/fwD/AP9/AP8A/wD/fwD/AP9/AP8A/38A/wD/fwD/AP9/AP8A/38A/wD/fwD/AP9/AP8A/wD/fwD/AP9/AP8A/38A/wD/f/9/AP8A/38A/38A/wD/fwD/AP9/AP8A/38A/38A/wD/f/9/AP8A/38A//9/AP8A/38A//9/AP8A/38A//9/AP8A/wD/fwD/AP9/AP8A/38A//9/AP8A/38A//9/AP8A/38A/wD/fwD/AP9/AP8A/38A/wD/fwD/AP9/AP8A/38A/wD/f/9/AP8A/38A/38A/wD/fwD/AP9/AP8A/38A/wD/f/9/AP8A/38A/wD/fwD/AP9/AP//fwD/AP9/AP8A/wD/fwD/AP9/AP//f/9/AP8A/38A/wD/f/9/AP8A/38A/wD/fwD/AP9/AP8A/38A/wD/fwD/AP9/AP8A/wD/fwD/AP9/AP8A/38A/38A/wD/f/9/AP8A/38A/wD/f/9/AP8A/38A/wD/fwD/AP9/AP8A/38A/wD/fwD/AP9/AP8A/38A/wD/f/9/AP8A/38A/wD/f/9/AP8A/38A/wD/f/9/AP8A/38A/wD/fwD/AP9/AP8A/38A/wD/f/9/AP8A/wD/fwD/AP9/AP//f/9/AP//fwD//3//fwD//38A/wD/fwD/AP9/AP8A/38A//9/AP8A/38A/38A/wD/f/9/AP8A/38A//9/AP8A/38A/wD/fwD/AP9/AP8A/38A/wD/f/9/AP//f/9/AP8A/38A//9/AP8A/38A/38A/wD/f/9/AP8A/38A//9/AP8A/38A//9/AP8A/38A//9/AP8A/wD/fwD/AP9/AP8A/38A/wD/fwD/AP9/AP8A/wD/fwD/AP9/AP8A/38A//9/AP8A/38A/wD/fwD/AP9/AP//fwD/AP9/AP8A/38A/wD/f/9/AP8A/38A/38A/wD/fwD/AP9/AP8A/38A//9/AP8A/38A/wD/fwD/AP9/AP8A/38A/wD/f/9/AP8A/38A/wD/fwD/AP9/AP//fwD/AP9/AP8A/38A/38A/wD/f/9/AP//fwD/AP9/AP8A/38A/wD/fwD/AP9/AP8A/38A/38A/wD/fwD//38A//9/AP8A/38A/wD/fwD/AP9/AP//fwD/AP9/AP8A/38A/wD/fwD/AP9/AP8A/38A/wD/f/9/AP8A/38A/wD/fwD/AP9/AP8A/38A/wD/f/9/AP8A/38A/wD/fwD/AP9/AP8A/38A/wD/fwD/AP9/AP//fwD/AP9/AP8A/wD/fwD/AP9/AP8A/38A//9/AP8A/38A/wD/fwD/AP9/AP8A/38A/wD/fwD/AP9/AP8A/wD/fwD/AP9/AP8A/wD/fwD/AP9/AP8A/wD/fwD/AP9/AP8A/38A/wD/fwD/AP9/AP8A/38A/wD/fwD/AP9/AP8A/wD/fwD/AP9/AP8A/38A/wD/fwD/AP9/AP8A/38A/wD/f/9/AP8A/wD/fwD/AP9/AP8A/38A/wD/fwD/AP9/AP8A/wD/fwD/AP9/AP8A/38A//9/AP8A/38A/wD/fwD/AP9/AP//fwD/AP9/AP8A/38A/wD/fwD/AP9/AP8A/wD/fwD/AP9/AP//f/9/AP8A/38A//9/AP8A/38A/wD/fwD/AP9/AP8A/wD/fwD/AP9/AP8A/wD/fwD/AP9/AP//fwD/AP9/AP8A/wD/fwD/AP9/AP8A/38A/wD/fwD/AP9/AP8A/wD/fwD/AP9/AP8A/38A//9/AP8A/wD/fwD/AP9/AP8A/38A/wD/fwD/AP9/AP8A/38A/wD/fwD/AP9/AP8A/38A/wD/fwD/AP9/AP//fwD/AP9/AP//f/9/AP8A/38A/wD/fwD/AP9/AP8A/wD/fwD/AP9/AP//f/9/AP8A/38A/wD/f/9/AP8A/38A//9/AP8A/38A//9/AP8A/wD/fwD/AP9/AP//fwD/AP9/AP//f/9/AP//f/9/AP8A/wD/fwD/AP9/AP8A/38A/wD/fwD/AP9/AP8A/38A/wD/fwD/AP9/AP8A/38A//9/AP8A/38A/wD/f/9/AP8A/38A/wD/fwD/AP9/AP8A/wD/fwD/AP9/AP8A/38A//9/AP8A/wD/fwD/AP9/AP//fwD/AP9/AP8A/38A/wD/f/9/AP//f/9/AP8A/38A/wD/f/9/AP8A/38A/wD/fwD/AP9/AP//fwD/AP9/AP8A/wD/fwD/AP9/AP//f/9/AP8A/38A//9/AP8A/wD/fwD/AP9/AP8A/38A/wD/fwD/AP9/AP//f/9/AP8A/38A//9/AP8A/wD/fwD/AP9/AP8A/38A/wD/fwD/AP9/AP8A/wD/fwD/AP9/AP//f/9/AP8A/38A/wD/f/9/AP8A/38A//9/AP8A/wD/fwD/AP9/AP8A/38A//9/AP8A/38A/wD/f/9/AP8A/38A/wD/fwD/AP9/AP//fwD/AP9/AP8A/38A/wD/fwD/AP9/AP8A/wD/fwD/AP9/AP8A/38A//9/AP8A/wD/fwD/AP9/AP//fwD/AP9/AP//f/9/AP8A/38A//9/AP8A/38A/38A/wD/f/9/AP8A/wD/fwD/AP9/AP8A/38A//9/AP8A/38A/wD/f/9/AP8A/38A//9/AP8A/38A/wD/f/9/AP8A/38A/wD/fwD/AP9/AP8A/38A/wD/fwD/AP9/AP8A/wD/fwD/AP9/AP8A/38A//9/AP8A/38A/wD/fwD/AP9/AP8A/wD/fwD/AP9/AP8A/38A//9/AP8A/wD/fwD/AP9/AP8A/38A//9/AP8A/38A/wD/fwD/AP9/AP8A/wD/fwD/AP9/AP//fwD/AP9/AP8A/wD/fwD/AP9/AP//fwD/AP9/AP//fwD/AP9/AP//fwD/AP9/AP//fwD/AP9/AP8A/38A/wD/fwD/AP9/AP8A/wD/fwD/AP9/AP//f/9/AP8A/38A/wD/f/9/AP8A/38A/wD/f/9/AP8A/wD/fwD/AP9/AP//f/9/AP8A/38A//9/AP8A/wD/fwD/AP9/AP8A/38A//9/AP8A/wD/fwD/AP9/AP//f/9/AP8A/38A//9/AP8A/38A/wD/fwD/AP9/AP8A/wD/fwD/AP9/AP//f/9/AP8A/38A/wD/f/9/AP8A/38A//9/AP8A/38A//9/AP8A/wD/fwD/AP9/AP//fwD/AP9/AP//f/9/AP8A/38A/wD/f/9/AP8A/38A//9/AP8A/wD/fwD/AP9/AP//fwD/AP9/AP//f/9/AP8A/wD/fwD/AP9/AP//f/9/AP8A/38A//9/AP8A/wD/fwD/AP9/AP//f/9/AP8A/38A//9/AP8A/38A/wD/fwD/AP9/AP8A/38A//9/AP8A/38A//9/AP8A/38A//9/AP8A/38A/wD/f/9/AP8A/38A/wD/f/9/AP8A/38A//9/AP8A/38A//9/AP8A/38A/wD/fwD/AP9/AP8A/wD/fwD/AP9/AP8A/38A//9/AP8A/38A//9/AP8A/38A//9/AP8A/wD/fwD/AP9/AP8A/38A/wD/f/9/AP8A/38A//9/AP8A/38A/wD/fwD/AP9/AP8A/38A/wD/fwD/AP9/AP//fwD/AP9/AP8A/38A/wD/f/9/AP8A/wD/fwD/AP9/AP8A/38A/wD/fwD/AP9/AP8A/38A/wD/f/9/AP8A/38A//9/AP8A/38A/wD/fwD/AP9/AP//fwD/AP9/AP8A/wD/fwD/AP9/AP//fwD/AP9/AP8A/38A/wD/fwD/AP9/AP//f/9/AP//f/9/AP8A/38A/wD/fwD/AP9/AP8A/wD/fwD/AP9/AP8A/wD/fwD/AP9/AP//f/9/AP8A/38A/wD/f/9/AP8A/38A//9/AP8A/38A/wD/f/9/AP8A/38A//9/AP8A/38A//9/AP8A/wD/fwD/AP9/AP//f/9/AP8A/wD/fwD/AP9/AP//f/9/AP8A/38A/wD/fwD/AP9/AP//fwD/AP9/AP8A/38A//9/AP8A/38A/wD/fwD/AP9/AP8A/38A/wD/f/9/AP8A/38A//9/AP8A/38A//9/AP8A/38A//9/AP8A/38A//9/AP8A/38A//9/AP8A/38A/wD/fwD/AP9/AP8A/38A//9/AP8A/38A/wD/fwD/AP9/AP//fwD/AP9/AP8A/38A/wD/fwD/AP9/AP8A/wD/fwD/AP9/AP8A/38A/wD/fwD/AP9/AP//fwD/AP9/AP8A/38A/wD/fwD/AP9/AP8A/38A/wD/f/9/AP8A/wD/fwD/AP9/AP8A/38A/wD/fwD/AP9/AP8A/38A/38A//9/AP8A/38A/wD/f/9/AP8A/38A//9/AP8A/38A/wD/fwD/AP9/AP//fwD/AP9/AP8A/wD/fwD/AP9/AP//fwD/AP9/AP8A/38A/wD/fwD/AP9/AP//f/9/AP//f/9/AP8A/38A/wD/fwD/AP9/AP8A/wD/fwD/AP9/AP8A/wD/fwD/AP9/AP//f/9/AP8A/38A/wD/f/9/AP8A/38A//9/AP8A/wD/fwD/AP9/AP//f/9/AP8A/38A/38A/wD/f/9/AP8A/38A/wD/fwD/AP9/AP//fwD/AP9/AP8A/38A/wD/f/9/AP//fwD/AP9/AP8A/38A/wD/f/9/AP8A/wD/fwD/AP9/AP//f/9/AP8A/38A/wD/f/9/AP8A/38A/wD/f/9/AP8A/38A//9/AP8A/38A/wD/f/9/AP8A/38A/wD/f/9/AP8A/wD/fwD/AP9/AP//f/9/AP8A/38A/wD/f/9/AP8A/38A/wD/f/9/AP8A/38A//9/AP8A/wD/fwD/AP9/AP//f/9/AP8A/38A/wD/f/9/AP8A/38A/wD/f/9/AP8A/38A/wD/f/9/AP8A/38A/wD/f/9/AP8A/38A/wD/f/9/AP8A/38A//9/AP8A/38A//9/AP8A/38A//9/AP8A/wD/fwD/AP9/AP//f/9/AP//fwD/AP9/AP8A/wD/fwD/AP9/AP//fwD/AP9/AP//f/9/AP8A/38A/wD/fwD/AP9/AP//f/9/AP8A/38A//9/AP8A/38A/wD/f/9/AP8A/wD/fwD/AP9/AP//f/9/AP8A/38A/wD/f/9/AP8A/38A/wD/f/9/AP//f/9/AP//f/9/AP8A/38A/wD/f/9/AP8A/wD/fwD/AP9/AP//f/9/AP//fwD/AP9/AP8A/wD/fwD/AP9/AP//fwD/AP9/AP//fwD/AP9/AP//f/9/AP8A/wD/fwD/AP9/AP//fwD/AP9/AP//f/9/AP//f/9/AP8A/38A/wD/fwD/AP9/AP8A/38A/wD/fwD/AP9/AP8A/wD/fwD/AP9/AP//fwD/AP9/AP//fwD/AP9/AP//f/9/AP8A/38A/wD/f/9/AP8A/38A/wD/fwD/AP9/AP//f/9/AP8A/38A//9/AP8A/wD/fwD/AP9/AP//f/9/AP8A/wD/fwD/AP9/AP//f/9/AP8A/wD/fwD/AP9/AP//fwD/AP9/AP8A/wD/fwD/AP9/AP//f/9/AP//fwD/AP9/AP8A/wD/fwD/AP9/AP//f/9/AP8A/wD/fwD/AP9/AP//fwD/AP9/AP8A/wD/fwD/AP9/AP//fwD/AP9/AP//f/9/AP8A/38A/wD/f/9/AP8A/wD/fwD/AP9/AP//f/9/AP//f/9/AP8A/38A/wD/f/9/AP//fwD/AP9/AP//fwD/AP9/AP8A/38A/wD/fwD/AP9/AP8A/wD/fwD/AP9/AP//fwD/AP9/AP8A/wD/fwD/AP9/AP//f/9/AP8A/wD/fwD/AP9/AP//f/9/AP8A/wD/fwD/AP9/AP//f/9/AP8A/38A/wD/f/9/AP8A/38A/wD/f/9/AP8A/wD/fwD/AP9/AP//f/9/AP8A/wD/fwD/AP9/AP//f/9/AP8A/wD/fwD/AP9/AP//f/9/AP//f/9/AP8A/wD/fwD/AP9/AP//f/9/AP8A/wD/fwD/AP9/AP//f/9/AP8A/38A/wD/f/9/AP8A/wD/fwD/AP9/AP//f/9/AP8A/38A/wD/f/9/AP//f/9/AP8A/wD/fwD/AP9/AP//f/9/AP8A/wD/fwD/AP9/AP//fwD/AP9/AP8A/wD/fwD/AP9/AP//f/9/AP8A/38A//9/AP8A/38A//9/AP8A/38A//9/AP8A/wD/fwD/AP9/AP//f/9/AP8A/wD/fwD/AP9/AP//fwD/AP9/AP//f/9/AP8A/38A//9/AP8A/38A//9/AP8A/wD/fwD/AP9/AP//fwD/AP9/AP8A/wD/fwD/AP9/AP//fwD/AP9/AP//f/9/AP8A/wD/fwD/AP9/AP//fwD/AP9/AP8A/wD/fwD/AP9/AP//f/9/AP8A/38A//9/AP8A/38A/wD/fwD/AP9/AP//fwD/AP9/AP8A/38A//9/AP8A/wD/fwD/AP9/AP//fwD/AP9/AP8A/38A/wD/fwD/AP9/AP//fwD/AP9/AP8A/38A//9/AP8A/wD/fwD/AP9/AP//fwD/AP9/AP8A/wD/fwD/AP9/AP//fwD/AP9/AP8A/wD/fwD/AP9/AP//fwD/AP9/AP8A/38A//9/AP8A/wD/fwD/AP9/AP//fwD/AP9/AP8A/38A/wD/fwD/AP9/AP//fwD/AP9/AP8A/wD/fwD/AP9/AP//fwD/AP9/AP8A/wD/fwD/AP9/AP//fwD/AP9/AP8A/wD/fwD/AP9/AP//fwD/AP9/AP8A/38A/wD/fwD/AP9/AP//f/9/AP8A/wD/fwD/AP9/AP//f/9/AP8A/wD/fwD/AP9/AP//f/9/AP8A/38A//9/AP8A/wD/fwD/AP9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//fwD/AP9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//fwD/AP9/AP//f/9/AP//fwD/AP9/AP//f/9/AP//fwD/AP9/AP//f/9/AP//fwD/AP9/AP//f/9/AP//f/9/AP//fwD/AP9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//fwD/AP9/AP//fwD/AP9/AP//fwD/AP9/AP//f/9/AP//f/9/AP//fwD/AP9/AP//f/9/AP//f/9/AP//fwD/AP9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//f/9/AP//-2V/v+B/f+H/v+J/f+L/v+N/f+Q/v+S/f+V/v+Y/f+b/v+d/f+g/v+j/f+n/v+q/f+t/v+w/f+z/v+2/f+5/v+8/f+///8A///C/v/F/f/I/v/L/f/O/v/R/f/U/v/X/f/a/v/d/f/g/v/j/f/m/v/p/f/s/v/v/f/y/v/1/f/4/v/7/f8=" preload="auto"></audio>
+    <audio id="notification-sound-subtle" src="data:audio/wav;base64,UklGRjIAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAYAAAAg/9W/wT+Vv8I/lb/Dv5W/w7+Vv8I/lb/A/5W/wD+Vv8A/lb/BP5W/w==" preload="auto"></audio>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>
