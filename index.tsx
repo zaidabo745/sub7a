@@ -837,22 +837,38 @@ document.addEventListener('DOMContentLoaded', () => {
         if (geminiContext === 'dhikr') {
             contents = `Generate 3 to 5 short, authentic dhikr or supplications in Arabic related to the theme: "${theme}". They should be suitable for repetition.`;
             responseSchema = {
-                type: Type.OBJECT, properties: { suggestions: { type: Type.ARRAY, items: { type: Type.STRING } } }
+                type: Type.OBJECT,
+                properties: {
+                    suggestions: {
+                        type: Type.ARRAY,
+                        description: "List of 3 to 5 short, authentic dhikr in Arabic.",
+                        items: {
+                            type: Type.STRING,
+                            description: "A single dhikr phrase."
+                        }
+                    }
+                }
             };
         } else { // context is 'adhkar'
-            contents = `Generate 2 to 3 authentic supplications (dua) in Arabic related to the theme: "${theme}". For each one, provide a short "title" in Arabic and the "content" of the supplication in Arabic.`;
+            contents = `Generate 2 to 3 authentic supplications (dua) in Arabic related to the theme: "${theme}". For each one, provide a title in Arabic and the content of the supplication in Arabic.`;
             responseSchema = {
                 type: Type.OBJECT,
                 properties: {
                     suggestions: {
                         type: Type.ARRAY,
+                        description: "List of 2 to 3 authentic supplications (dua) in Arabic.",
                         items: {
                             type: Type.OBJECT,
                             properties: {
-                                title: { type: Type.STRING },
-                                content: { type: Type.STRING }
-                            },
-                             required: ["title", "content"]
+                                title: {
+                                    type: Type.STRING,
+                                    description: "A short, relevant title for the dua in Arabic."
+                                },
+                                content: {
+                                    type: Type.STRING,
+                                    description: "The full text of the dua in Arabic."
+                                }
+                            }
                         }
                     }
                 }
@@ -869,7 +885,16 @@ document.addEventListener('DOMContentLoaded', () => {
                     responseSchema: responseSchema
                 }
             });
-            const result = JSON.parse(response.text.trim());
+            
+            // Robust JSON parsing
+            let textResponse = response.text.trim();
+            if (textResponse.startsWith('```json')) {
+                textResponse = textResponse.slice(7, -3);
+            } else if (textResponse.startsWith('```')) {
+                 textResponse = textResponse.slice(3, -3);
+            }
+
+            const result = JSON.parse(textResponse);
             if (result.suggestions && result.suggestions.length > 0) {
                 renderAiSuggestions(result.suggestions);
             } else {
