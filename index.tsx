@@ -902,7 +902,27 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         } catch (error) {
             console.error("Error generating suggestions:", error);
-            geminiResultsContainer.textContent = 'حدث خطأ أثناء توليد الاقتراحات. يرجى المحاولة مرة أخرى.';
+            
+            let detailedError = "An unknown error occurred.";
+            if (error instanceof Error) {
+                detailedError = error.toString();
+            } else {
+                try {
+                    detailedError = JSON.stringify(error, null, 2);
+                } catch {
+                    detailedError = String(error);
+                }
+            }
+
+            geminiResultsContainer.innerHTML = `
+                <div class="error-message">
+                    <p><strong>حدث خطأ أثناء الاتصال بالذكاء الاصطناعي.</strong></p>
+                    <p>هذا قد يكون بسبب مشكلة في مفتاح API أو إعدادات الفوترة. يرجى مراجعة الإعدادات والمحاولة مرة أخرى.</p>
+                    <hr>
+                    <p><small>تفاصيل الخطأ للمطور:</small></p>
+                    <code class="error-details">${detailedError}</code>
+                </div>
+            `;
         } finally {
             geminiGenerateButton.disabled = false;
             geminiButtonText.style.display = 'inline';
@@ -979,65 +999,105 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
     
+    const checkReminders = () => {
+        if (!state.reminders || state.reminders.length === 0) return;
+        
+        const now = new Date();
+        const today = getToday();
+        const currentTime = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+        
+        state.reminders.forEach(reminder => {
+            if (reminder.enabled && reminder.time === currentTime && reminder.lastTriggered !== today) {
+                console.log(`Triggering reminder for ${reminder.dhikr}`);
+                new Notification('حان وقت الذكر', {
+                    body: `لا تنسى وردك: ${reminder.dhikr}`,
+                    icon: './icon.png',
+                    silent: state.settings.notificationSound === 'none',
+                });
+                playNotificationSound();
+                reminder.lastTriggered = today;
+                saveState();
+            }
+        });
+    };
+    
     const updateRemindersPermissionStatus = () => {
-        if (!remindersPermissionStatus) return;
-        showHowToNotificationsButton.style.display = 'none'; // Hide by default
-
         if (!('Notification' in window)) {
-            remindersPermissionStatus.textContent = 'متصفحك لا يدعم الإشعارات.';
-            remindersPermissionStatus.className = 'setting-note danger-note';
+            remindersPermissionStatus.textContent = 'هذا المتصفح لا يدعم الإشعارات.';
+            addReminderButton.disabled = true;
             return;
         }
 
-        switch (Notification.permission) {
-            case 'granted':
-                remindersPermissionStatus.textContent = 'الإشعارات مفعّلة وجاهزة للعمل.';
-                remindersPermissionStatus.className = 'setting-note success-note';
-                break;
-            case 'denied':
-                remindersPermissionStatus.textContent = 'الإشعارات محظورة. يرجى تفعيلها من إعدادات المتصفح.';
-                remindersPermissionStatus.className = 'setting-note danger-note';
-                showHowToNotificationsButton.style.display = 'block';
-                break;
-            case 'default':
-                remindersPermissionStatus.textContent = 'سيتم طلب الإذن عند حفظ أول تذكير.';
-                remindersPermissionStatus.className = 'setting-note';
-                break;
+        const permission = Notification.permission;
+        if (permission === 'granted') {
+            remindersPermissionStatus.textContent = 'الإشعارات مفعلة.';
+            remindersPermissionStatus.className = 'setting-note success-note';
+            showHowToNotificationsButton.style.display = 'none';
+            addReminderButton.disabled = false;
+        } else if (permission === 'denied') {
+            remindersPermissionStatus.textContent = 'تم حظر الإشعارات. يرجى تفعيلها من إعدادات المتصفح.';
+            remindersPermissionStatus.className = 'setting-note danger-note';
+            showHowToNotificationsButton.style.display = 'block';
+            addReminderButton.disabled = true;
+        } else {
+            remindersPermissionStatus.textContent = 'يرجى السماح بالإشعارات لتفعيل التذكيرات.';
+            remindersPermissionStatus.className = 'setting-note';
+            showHowToNotificationsButton.style.display = 'none';
+            addReminderButton.disabled = false; // Allow adding, but it will prompt for permission
         }
     };
 
+    const requestNotificationPermission = async () => {
+        if (!('Notification' in window)) return 'denied';
+
+        if (Notification.permission === 'granted') return 'granted';
+        if (Notification.permission === 'denied') return 'denied';
+
+        const permission = await Notification.requestPermission();
+        updateRemindersPermissionStatus();
+        return permission;
+    };
+    
     const renderRemindersList = () => {
         remindersList.innerHTML = '';
         if (state.reminders.length === 0) {
-            remindersList.innerHTML = `<p class="no-history-message">لا توجد تذكيرات حاليًا.</p>`;
+            remindersList.innerHTML = `<p class="no-history-message">لا توجد تذكيرات.</p>`;
             return;
         }
 
-        state.reminders.sort((a, b) => a.time.localeCompare(b.time)).forEach(reminder => {
+        state.reminders.forEach(reminder => {
             const item = document.createElement('div');
             item.className = 'reminder-item';
 
             const info = document.createElement('div');
             info.className = 'reminder-info';
-            info.innerHTML = `
-                <div class="reminder-dhikr">${reminder.dhikr}</div>
-                <div class="reminder-time">${reminder.time}</div>
-            `;
+            const dhikrP = document.createElement('p');
+            dhikrP.className = 'reminder-dhikr';
+            dhikrP.textContent = reminder.dhikr;
+            const timeP = document.createElement('p');
+            timeP.className = 'reminder-time';
+            const [hour, minute] = reminder.time.split(':');
+            const d = new Date();
+            d.setHours(parseInt(hour), parseInt(minute));
+            timeP.textContent = d.toLocaleTimeString('ar-EG-u-nu-latn', { hour: 'numeric', minute: '2-digit', hour12: true });
 
-            const toggleLabel = document.createElement('label');
-            toggleLabel.className = 'toggle-switch';
-            const toggleInput = document.createElement('input');
-            toggleInput.type = 'checkbox';
-            toggleInput.checked = reminder.enabled;
-            toggleInput.onchange = () => {
-                reminder.enabled = toggleInput.checked;
+            info.appendChild(dhikrP);
+            info.appendChild(timeP);
+
+            const toggle = document.createElement('label');
+            toggle.className = 'toggle-switch';
+            const input = document.createElement('input');
+            input.type = 'checkbox';
+            input.checked = reminder.enabled;
+            input.onchange = () => {
+                reminder.enabled = input.checked;
                 saveState();
             };
             const slider = document.createElement('span');
             slider.className = 'slider';
-            toggleLabel.appendChild(toggleInput);
-            toggleLabel.appendChild(slider);
-
+            toggle.appendChild(input);
+            toggle.appendChild(slider);
+            
             const deleteButton = document.createElement('button');
             deleteButton.className = 'delete-reminder-button';
             deleteButton.innerHTML = ICONS.trash;
@@ -1048,13 +1108,13 @@ document.addEventListener('DOMContentLoaded', () => {
             };
 
             item.appendChild(info);
-            item.appendChild(toggleLabel);
+            item.appendChild(toggle);
             item.appendChild(deleteButton);
             remindersList.appendChild(item);
         });
     };
 
-    addReminderButton.addEventListener('click', () => {
+    const populateReminderDhikrSelect = () => {
         reminderDhikrSelect.innerHTML = '';
         state.dhikrList.forEach(dhikr => {
             const option = document.createElement('option');
@@ -1062,167 +1122,110 @@ document.addEventListener('DOMContentLoaded', () => {
             option.textContent = dhikr;
             reminderDhikrSelect.appendChild(option);
         });
-        reminderTimeInput.value = new Date().toTimeString().substring(0, 5);
-        openModal(addReminderModal);
+    };
+
+    addReminderButton.addEventListener('click', async () => {
+        const permission = await requestNotificationPermission();
+        if (permission === 'granted') {
+            populateReminderDhikrSelect();
+            reminderTimeInput.value = new Date().toTimeString().substring(0, 5);
+            openModal(addReminderModal);
+        }
     });
 
     saveReminderButton.addEventListener('click', () => {
         const dhikr = reminderDhikrSelect.value;
         const time = reminderTimeInput.value;
-    
-        if (!dhikr || !time) {
-            return;
-        }
-    
-        // Save the reminder immediately and close the modal for instant user feedback.
-        state.reminders.push({
-            id: Date.now().toString(),
-            dhikr,
-            time,
-            enabled: true,
-            lastTriggered: null
-        });
-        saveState();
-        renderRemindersList();
-        closeModal(addReminderModal);
-    
-        // Now, handle notification permissions in a non-blocking way.
-        if ('Notification' in window) {
-            // If permission is not determined, request it.
-            if (Notification.permission === 'default') {
-                Notification.requestPermission().then(permission => {
-                    updateRemindersPermissionStatus(); // Update status text in the main reminders modal
-                    if (permission === 'denied') {
-                        // Use a timeout to ensure the alert doesn't block the UI thread
-                        // while the modal is closing, providing a smoother experience.
-                        setTimeout(() => {
-                            alert('تم رفض إذن الإشعارات. لن تتمكن من تلقي التذكيرات إلا بعد تمكينها من إعدادات المتصفح.');
-                        }, 500);
-                    }
-                });
-            } else if (Notification.permission === 'denied') {
-                // If permission is already denied, gently inform the user.
-                setTimeout(() => {
-                    alert('تم رفض إذن الإشعارات. لن تتمكن من تلقي التذكيرات إلا بعد تمكينها من إعدادات المتصفح.');
-                }, 500);
-            }
-        } else {
-            // If notifications aren't supported at all.
-            setTimeout(() => {
-                alert('للأسف، متصفحك لا يدعم خاصية الإشعارات.');
-            }, 500);
+
+        if (dhikr && time) {
+            state.reminders.push({
+                id: `rem_${Date.now()}`,
+                dhikr,
+                time,
+                enabled: true,
+                lastTriggered: null,
+            });
+            saveState();
+            renderRemindersList();
+            closeModal(addReminderModal);
         }
     });
     
     deleteReminderYesButton.addEventListener('click', () => {
-        if (!reminderToDeleteId) return;
-        state.reminders = state.reminders.filter(r => r.id !== reminderToDeleteId);
-        reminderToDeleteId = null;
-        saveState();
-        renderRemindersList();
-        closeModal(deleteReminderConfirmModal);
+        if (reminderToDeleteId) {
+            state.reminders = state.reminders.filter(r => r.id !== reminderToDeleteId);
+            saveState();
+            renderRemindersList();
+            closeModal(deleteReminderConfirmModal);
+            reminderToDeleteId = null;
+        }
     });
 
-    deleteReminderNoButton.addEventListener('click', () => closeModal(deleteReminderConfirmModal));
+    deleteReminderNoButton.addEventListener('click', () => {
+        closeModal(deleteReminderConfirmModal);
+    });
+    
+    showHowToNotificationsButton.addEventListener('click', () => {
+        openModal(howToNotificationsModal);
+    });
 
-    const checkReminders = () => {
-        if (!('Notification' in window) || Notification.permission !== 'granted') {
-            return;
-        }
+    // --- New Settings Listeners ---
+    notificationSoundSelect.addEventListener('change', () => {
+        state.settings.notificationSound = notificationSoundSelect.value;
+        playNotificationSound(); // Play a sample
+        saveState();
+    });
 
-        const now = new Date();
-        const todayStr = getToday();
-        let stateChanged = false;
+    vibrationIntensitySlider.addEventListener('input', () => {
+        const intensity = parseInt(vibrationIntensitySlider.value);
+        state.settings.vibrationIntensity = intensity;
+        vibrateDevice();
+    });
+    vibrationIntensitySlider.addEventListener('change', () => {
+        saveState(); // Save only when user releases the slider
+    });
 
-        state.reminders.forEach(reminder => {
-            // Skip if disabled or already triggered today
-            if (!reminder.enabled || reminder.lastTriggered === todayStr) {
-                return;
-            }
-
-            const [hours, minutes] = reminder.time.split(':').map(Number);
-            
-            // Create a Date object for today's reminder time
-            const reminderDate = new Date();
-            reminderDate.setHours(hours, minutes, 0, 0);
-
-            // Check if the reminder time for today has passed and it hasn't been triggered
-            if (reminderDate <= now) {
-                 new Notification('حان وقت الذكر', {
-                    body: `لا تنس وردك: ${reminder.dhikr}`,
-                    tag: `reminder-${reminder.id}`
-                });
-                playNotificationSound();
-                reminder.lastTriggered = todayStr;
-                stateChanged = true;
-            }
-        });
-
-        if (stateChanged) {
-            saveState();
-        }
-    };
-
-
-    // --- Main Event Listeners ---
+    // --- Init & Event Listeners ---
     counterWrapper.addEventListener('click', incrementCounter);
-    counterWrapper.addEventListener('touchstart', (e) => {
-        e.preventDefault();
-        incrementCounter(e);
-    }, { passive: false });
-    resetButton.addEventListener('click', (e) => {
-        e.stopPropagation();
+    resetButton.addEventListener('click', () => {
         openModal(resetConfirmModal);
     });
     resetConfirmYesButton.addEventListener('click', () => {
         resetCounter();
         closeModal(resetConfirmModal);
     });
-    resetConfirmNoButton.addEventListener('click', () => closeModal(resetConfirmModal));
+    resetConfirmNoButton.addEventListener('click', () => {
+        closeModal(resetConfirmModal);
+    });
     
     aiSuggestButton.addEventListener('click', () => {
         geminiContext = 'dhikr';
         geminiModalTitle.textContent = 'اقتراح ذكر بالذكاء الاصطناعي';
         geminiPromptInput.placeholder = 'اكتب الموضوع هنا... (مثال: للرزق)';
-        geminiPromptInput.value = '';
         geminiResultsContainer.innerHTML = '';
+        geminiPromptInput.value = '';
         openModal(geminiModal);
     });
 
     aiSuggestAdhkarButton.addEventListener('click', () => {
         geminiContext = 'adhkar';
         geminiModalTitle.textContent = 'اقتراح دعاء بالذكاء الاصطناعي';
-        geminiPromptInput.placeholder = 'اكتب الموضوع هنا... (مثال: دعاء السفر)';
-        geminiPromptInput.value = '';
+        geminiPromptInput.placeholder = 'اكتب الموضوع هنا... (مثال: للمريض)';
         geminiResultsContainer.innerHTML = '';
+        geminiPromptInput.value = '';
         openModal(geminiModal);
     });
 
     geminiGenerateButton.addEventListener('click', generateDhikrSuggestions);
-    
-    showHowToNotificationsButton.addEventListener('click', () => {
-        openModal(howToNotificationsModal);
-    });
-
-    notificationSoundSelect.addEventListener('change', () => {
-        state.settings.notificationSound = notificationSoundSelect.value;
-        playNotificationSound(); // Play a preview
-        saveState();
-    });
-
-    vibrationIntensitySlider.addEventListener('input', () => {
-        const intensity = parseInt(vibrationIntensitySlider.value, 10);
-        state.settings.vibrationIntensity = intensity;
-        if (intensity > 0) {
-             navigator.vibrate?.(intensity);
+    geminiPromptInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            generateDhikrSuggestions();
         }
-        saveState();
     });
 
-    // --- Initialization ---
     loadState();
     initializeUI();
-    checkReminders(); // Run once on load to catch up.
-    setInterval(checkReminders, 30000); // Check every 30 seconds.
-    setInterval(saveState, 30000); // Auto-save state every 30 seconds for robustness.
+    
+    // Check reminders every 30 seconds
+    setInterval(checkReminders, 30000);
 });
