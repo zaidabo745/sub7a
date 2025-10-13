@@ -1,3 +1,4 @@
+
 :root {
     --font-family: 'Noto Kufi Arabic', sans-serif;
     --digital-font: 'Dosis', sans-serif;
@@ -227,23 +228,26 @@ body {
     transform: scale(0.97);
 }
 
-.dhikr-background-text {
+.dhikr-background-svg {
     position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 80%;
-    height: auto;
-    color: var(--text-secondary);
-    opacity: 0.25;
-    font-size: clamp(1.1rem, 6vw, 1.8rem);
-    line-height: 1.4;
-    text-align: center;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
     pointer-events: none;
-    z-index: 1; /* Below the counter */
-    font-weight: bold;
-    transition: color 0.5s ease, opacity 0.5s ease;
+    z-index: 1;
 }
+
+#dhikr-background-text {
+    fill: var(--text-secondary);
+    opacity: 0.35;
+    font-size: 22px;
+    font-weight: bold;
+    font-family: var(--font-family);
+    transition: fill 0.5s ease, opacity 0.5s ease, font-size 0.3s ease, letter-spacing 0.3s ease;
+    letter-spacing: 0.5px;
+}
+
 
 .display {
     font-family: var(--digital-font);
@@ -518,6 +522,8 @@ body[data-theme='oasis'] .dhikr-scroller-item.active {
     transition: transform 0.3s, background-color 0.5s ease, border-color 0.5s ease;
     display: flex;
     flex-direction: column;
+    max-height: 85vh;
+    overflow-y: auto;
 }
 .modal-overlay.active .modal-content {
     transform: scale(1);
@@ -545,6 +551,28 @@ body[data-theme='oasis'] .dhikr-scroller-item.active {
 }
 .modal-close-button:hover { color: var(--text-primary); }
 
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+.modal-header h2 {
+    margin: 0;
+    flex-grow: 1;
+    text-align: right;
+}
+.icon-button.danger {
+    background: transparent;
+}
+.icon-button.danger:hover {
+     background-color: color-mix(in srgb, var(--danger-color) 20%, transparent);
+}
+.icon-button.danger svg {
+    fill: var(--danger-color);
+}
+
+
 .setting-item { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
 .setting-item.horizontal {
     flex-direction: row;
@@ -553,6 +581,15 @@ body[data-theme='oasis'] .dhikr-scroller-item.active {
 }
 .setting-item label { font-size: 1rem; font-weight: bold; color: var(--text-secondary); transition: color 0.5s ease; }
 .divider { border: none; border-top: 1px solid var(--glass-border); margin: 20px 0; }
+
+.form-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+}
+.form-row .setting-item {
+    flex: 1;
+}
 
 input[type="number"], input[type="text"], input[type="time"], select {
     width: 100%;
@@ -841,6 +878,28 @@ body[data-theme='oasis'] .dhikr-goal-badge {
     max-height: 200px;
     overflow-y: auto;
     padding-left: 10px;
+    min-height: 80px; /* Give it some height for the loader */
+}
+
+.results-loader {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.results-spinner {
+  border: 4px solid var(--glass-border);
+  border-top: 4px solid var(--brand-color);
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }
 
 .gemini-result-item {
@@ -893,6 +952,44 @@ body[data-theme='oasis'] .dhikr-goal-badge {
 /* Adhkar Modal Specifics & Accordion */
 #adhkar-modal .modal-content {
     max-height: 85vh;
+}
+
+.modal-search-container {
+    margin-bottom: 15px;
+    margin-top: -5px; /* Pull it closer to the title */
+}
+
+input[type="search"] {
+    -webkit-appearance: none;
+}
+
+#adhkar-search-input {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid var(--glass-border);
+    font-family: var(--font-family);
+    background-color: var(--control-bg);
+    color: var(--text-primary);
+    text-align: right;
+    transition: all 0.3s ease;
+    font-size: 1rem;
+}
+
+#adhkar-search-input:focus {
+    outline: none;
+    border-color: var(--brand-color);
+    background-color: var(--control-bg-hover);
+}
+
+#adhkar-search-input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    height: 1.2em;
+    width: 1.2em;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%239ca3af'%3e%3cpath d='M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z'/%3e%3c/svg%3e");
+    cursor: pointer;
+    background-repeat: no-repeat;
+    background-position: center;
 }
 
 #adhkar-modal .adhkar-list {
@@ -1070,6 +1167,277 @@ body[data-theme='oasis'] .dhikr-goal-badge {
     padding: 20px;
 }
 
+/* Reminders Modal Specifics */
+.reminders-list {
+    max-height: 40vh;
+    overflow-y: auto;
+    margin: 20px -15px;
+    padding: 0 15px;
+}
+.reminder-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 12px 5px;
+    border-bottom: 1px solid var(--glass-border);
+}
+.reminder-item:last-child {
+    border-bottom: none;
+}
+.reminder-info {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0; /* For text overflow */
+}
+.reminder-dhikr {
+    font-weight: bold;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.reminder-time {
+    font-family: var(--digital-font);
+    color: var(--brand-color);
+    font-size: 1.1rem;
+}
+.delete-reminder-button {
+    background: transparent;
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    flex-shrink: 0;
+}
+.delete-reminder-button:hover {
+    background-color: var(--control-bg-hover);
+}
+.delete-reminder-button svg {
+    width: 20px;
+    height: 20px;
+    fill: var(--text-secondary);
+    transition: fill 0.2s ease;
+}
+.delete-reminder-button:hover svg {
+    fill: var(--danger-color);
+}
+.link-button {
+    background: none;
+    border: none;
+    color: var(--brand-color);
+    text-decoration: underline;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.9rem;
+    padding: 0;
+    margin: -10px 0 15px 0;
+    text-align: center;
+    width: 100%;
+}
+
+/* Toggle Switch */
+.toggle-switch {
+  position: relative;
+  display: inline-block;
+  width: 50px;
+  height: 28px;
+  flex-shrink: 0;
+}
+.toggle-switch input { 
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: var(--control-bg-hover);
+  transition: .4s;
+  border-radius: 28px;
+}
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 20px;
+  width: 20px;
+  left: 4px;
+  bottom: 4px;
+  background-color: white;
+  transition: .4s;
+  border-radius: 50%;
+}
+input:checked + .slider {
+  background-color: var(--brand-color);
+}
+input:focus + .slider {
+  box-shadow: 0 0 1px var(--brand-color);
+}
+input:checked + .slider:before {
+  transform: translateX(22px);
+}
+
+/* Instructions Modal */
+.instructions-content {
+    line-height: 1.7;
+    font-size: 0.95rem;
+}
+.instructions-list {
+    margin-top: 10px;
+    margin-bottom: 15px;
+    padding-right: 20px;
+}
+.instructions-list li {
+    margin-bottom: 10px;
+}
+
+/* Notice Modal Specifics */
+.notice-content {
+    text-align: right;
+    line-height: 1.8;
+    color: var(--text-secondary);
+    max-height: 60vh;
+    overflow-y: auto;
+    padding: 5px;
+    margin: 0 -10px;
+}
+
+.hadith-text {
+    background-color: var(--control-bg);
+    border-right: 4px solid var(--brand-color);
+    padding: 10px 15px;
+    margin: 10px 0;
+    border-radius: 4px;
+    font-style: italic;
+    color: var(--text-primary);
+}
+
+.hadith-source {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    text-align: left;
+    margin-top: -5px;
+    padding-left: 5px;
+}
+
+.conclusion-text {
+    text-align: center;
+    font-weight: bold;
+    color: var(--text-primary);
+    margin-top: 10px;
+}
+
+/* --- Quran Goals Modal --- */
+.quran-goals-list {
+    max-height: 60vh;
+    overflow-y: auto;
+    margin: 15px 0;
+    padding: 5px;
+}
+.quran-goal-item {
+    background-color: var(--control-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+.quran-goal-info {
+    flex-grow: 1;
+    min-width: 0;
+}
+.quran-goal-title-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+.quran-goal-description {
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.reminder-indicator {
+    display: inline-flex;
+    align-items: center;
+    color: var(--text-secondary);
+    flex-shrink: 0;
+}
+.reminder-indicator svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+    opacity: 0.8;
+}
+
+.quran-goal-progress {
+    width: 100%;
+    background-color: var(--progress-bg);
+    border-radius: 10px;
+    height: 6px;
+    overflow: hidden;
+    margin-bottom: 5px;
+}
+.quran-goal-progress-bar {
+    height: 100%;
+    background-color: var(--brand-color);
+    border-radius: 10px;
+    transition: width 0.3s ease-in-out, background-color 0.5s ease;
+}
+
+.quran-goal-progress-text {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    font-family: var(--digital-font);
+}
+
+.quran-goal-actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+}
+.quran-goal-actions .icon-button {
+    width: 38px;
+    height: 38px;
+    background-color: var(--control-bg-hover);
+    border: 1px solid transparent;
+}
+.quran-goal-actions .icon-button:hover {
+    border-color: var(--glass-border);
+    background-color: color-mix(in srgb, var(--control-bg-hover) 50%, black);
+}
+.quran-goal-actions .icon-button svg {
+    width: 20px;
+    height: 20px;
+    fill: var(--text-secondary);
+}
+.quran-goal-actions .edit-quran-goal-button:hover svg,
+.quran-goal-actions .log-progress-button:hover svg {
+    fill: var(--brand-color-light);
+}
+.quran-goal-actions .delete-quran-goal-button:hover svg {
+    fill: var(--danger-color);
+}
+
+
 /* --- Adhkar Session View --- */
 .adhkar-session-view {
     position: fixed;
@@ -1196,6 +1564,57 @@ body[data-theme='oasis'] .dhikr-goal-badge {
     width: 24px;
     height: 24px;
     fill: currentColor;
+}
+
+/* --- Quran Browser View --- */
+.quran-browser-view {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg-end);
+    z-index: 1200;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(20px);
+    transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
+}
+.quran-browser-view.active {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+.quran-browser-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    flex-shrink: 0;
+    border-bottom: 1px solid var(--glass-border);
+}
+.quran-browser-header .icon-button {
+    background-color: var(--control-bg-hover);
+}
+.quran-browser-title-static {
+    flex-grow: 1;
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: var(--text-primary);
+    text-align: center;
+    margin: 0 10px;
+}
+.quran-browser-content {
+    flex-grow: 1;
+    overflow: hidden;
+}
+#quran-iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    background-color: #fff;
 }
 
 /* --- Responsive Design for Sidenav --- */

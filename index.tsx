@@ -1,3 +1,4 @@
+
 import { GoogleGenAI, Type } from "@google/genai";
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -11,8 +12,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const adhkarButton = document.getElementById('adhkar-button') as HTMLButtonElement;
     const settingsButton = document.getElementById('settings-button') as HTMLButtonElement;
     const statsButton = document.getElementById('stats-button') as HTMLButtonElement;
+    const quranButton = document.getElementById('quran-button') as HTMLButtonElement;
     const historyButton = document.getElementById('history-button') as HTMLButtonElement;
     const remindersButton = document.getElementById('reminders-button') as HTMLButtonElement;
+    const quranGoalsButton = document.getElementById('quran-goals-button') as HTMLButtonElement;
 
     // Sidenav Elements
     const menuToggleButton = document.getElementById('menu-toggle-button') as HTMLButtonElement;
@@ -23,8 +26,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const sidenavRemindersButton = document.getElementById('sidenav-reminders-button') as HTMLButtonElement;
     const sidenavHistoryButton = document.getElementById('sidenav-history-button') as HTMLButtonElement;
     const sidenavStatsButton = document.getElementById('sidenav-stats-button') as HTMLButtonElement;
+    const sidenavQuranButton = document.getElementById('sidenav-quran-button') as HTMLButtonElement;
+    const sidenavQuranGoalsButton = document.getElementById('sidenav-quran-goals-button') as HTMLButtonElement;
     const sidenavAdhkarButton = document.getElementById('sidenav-adhkar-button') as HTMLButtonElement;
     const sidenavFortressButton = document.getElementById('sidenav-fortress-button') as HTMLButtonElement;
+    const sidenavNoticeButton = document.getElementById('sidenav-notice-button') as HTMLButtonElement;
     const sidenavSettingsButton = document.getElementById('sidenav-settings-button') as HTMLButtonElement;
 
     // Bottom Bar
@@ -73,15 +79,24 @@ document.addEventListener('DOMContentLoaded', () => {
     const adhkarModalTitle = document.getElementById('adhkar-title') as HTMLHeadingElement;
     const closeAdhkarButton = document.getElementById('close-adhkar') as HTMLButtonElement;
     const adhkarListContainer = document.querySelector('#adhkar-modal .adhkar-list') as HTMLDivElement;
+    const adhkarSearchInput = document.getElementById('adhkar-search-input') as HTMLInputElement;
 
     // History Modal
     const historyModal = document.getElementById('history-modal') as HTMLDivElement;
     const closeHistoryButton = document.getElementById('close-history') as HTMLButtonElement;
     const historyContent = document.getElementById('history-content') as HTMLDivElement;
+    const clearHistoryButton = document.getElementById('clear-history-button') as HTMLButtonElement;
+
+    // Clear History Confirmation Modal
+    const clearHistoryConfirmModal = document.getElementById('clear-history-confirm-modal') as HTMLDivElement;
+    const closeClearHistoryModalButton = document.getElementById('close-clear-history-modal') as HTMLButtonElement;
+    const clearHistoryYesButton = document.getElementById('clear-history-yes') as HTMLButtonElement;
+    const clearHistoryNoButton = document.getElementById('clear-history-no') as HTMLButtonElement;
 
     // Dhikr Scroller & Background
     const dhikrScrollerContainer = document.getElementById('dhikr-scroller-container') as HTMLDivElement;
-    const dhikrBackgroundText = document.getElementById('dhikr-background-text') as HTMLDivElement;
+    // Fix: Safely cast to SVGTextPathElement by first casting to unknown to resolve TypeScript error.
+    const dhikrBackgroundText = document.getElementById('dhikr-background-text') as unknown as SVGTextPathElement;
 
     // Audio
     const clickSound = document.getElementById('click-sound') as HTMLAudioElement;
@@ -172,6 +187,49 @@ document.addEventListener('DOMContentLoaded', () => {
     const adhkarSessionPrevButton = document.getElementById('adhkar-session-prev-button') as HTMLButtonElement;
     const adhkarSessionNextButton = document.getElementById('adhkar-session-next-button') as HTMLButtonElement;
 
+    // Quran Browser View Elements
+    const quranBrowserView = document.getElementById('quran-browser-view') as HTMLDivElement;
+    const quranBrowserBackButton = document.getElementById('quran-browser-back-button') as HTMLButtonElement;
+    const quranIframe = document.getElementById('quran-iframe') as HTMLIFrameElement;
+
+    // Notice Modal Elements
+    const noticeModal = document.getElementById('notice-modal') as HTMLDivElement;
+    const closeNoticeModalButton = document.getElementById('close-notice-modal') as HTMLButtonElement;
+    const closeNoticeModalMainButton = document.getElementById('close-notice-modal-main') as HTMLButtonElement;
+
+    // Quran Goals Elements
+    const quranGoalsModal = document.getElementById('quran-goals-modal') as HTMLDivElement;
+    const closeQuranGoalsModalButton = document.getElementById('close-quran-goals-modal') as HTMLButtonElement;
+    const quranGoalsListContainer = document.getElementById('quran-goals-list') as HTMLDivElement;
+    const addNewQuranGoalButton = document.getElementById('add-new-quran-goal-button') as HTMLButtonElement;
+
+    const addQuranGoalModal = document.getElementById('add-quran-goal-modal') as HTMLDivElement;
+    const addQuranGoalModalTitle = document.getElementById('add-quran-goal-title') as HTMLHeadingElement;
+    const closeAddQuranGoalModalButton = document.getElementById('close-add-quran-goal-modal') as HTMLButtonElement;
+    const quranGoalSurahInput = document.getElementById('quran-goal-surah-input') as HTMLInputElement;
+    const quranGoalAmountSelect = document.getElementById('quran-goal-amount-select') as HTMLSelectElement;
+    const quranGoalCustomRangeContainer = document.getElementById('quran-goal-custom-range-container') as HTMLDivElement;
+    const quranGoalPageFromInput = document.getElementById('quran-goal-page-from-input') as HTMLInputElement;
+    const quranGoalPageToInput = document.getElementById('quran-goal-page-to-input') as HTMLInputElement;
+    const quranGoalPeriodSelect = document.getElementById('quran-goal-period-select') as HTMLSelectElement;
+    const saveQuranGoalButton = document.getElementById('save-quran-goal-button') as HTMLButtonElement;
+    const quranGoalReminderToggle = document.getElementById('quran-goal-reminder-toggle') as HTMLInputElement;
+    const quranGoalReminderTimeContainer = document.getElementById('quran-goal-reminder-time-container') as HTMLDivElement;
+    const quranGoalReminderTimeInput = document.getElementById('quran-goal-reminder-time-input') as HTMLInputElement;
+
+    const deleteQuranGoalConfirmModal = document.getElementById('delete-quran-goal-confirm-modal') as HTMLDivElement;
+    const closeDeleteQuranGoalModalButton = document.getElementById('close-delete-quran-goal-modal') as HTMLButtonElement;
+    const deleteQuranGoalYesButton = document.getElementById('delete-quran-goal-yes') as HTMLButtonElement;
+    const deleteQuranGoalNoButton = document.getElementById('delete-quran-goal-no') as HTMLButtonElement;
+
+    const logQuranProgressModal = document.getElementById('log-quran-progress-modal') as HTMLDivElement;
+    const closeLogQuranProgressModalButton = document.getElementById('close-log-quran-progress-modal') as HTMLButtonElement;
+    const logQuranGoalNameDisplay = document.getElementById('log-quran-goal-name') as HTMLParagraphElement;
+    const logQuranPageFromInput = document.getElementById('log-quran-page-from-input') as HTMLInputElement;
+    const logQuranPageToInput = document.getElementById('log-quran-page-to-input') as HTMLInputElement;
+    const logQuranProgressSaveButton = document.getElementById('log-quran-progress-save') as HTMLButtonElement;
+    const logQuranProgressCancelButton = document.getElementById('log-quran-progress-cancel') as HTMLButtonElement;
+
 
     // --- SVG Icons ---
     const ICONS = {
@@ -181,8 +239,10 @@ document.addEventListener('DOMContentLoaded', () => {
         vibrationOff: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M3.83 5.24 2.56 3.97l1.41-1.41 15.49 15.49-1.41 1.41-2.12-2.12H7.5c-.83 0-1.5-.67-1.5-1.5v-10.2L3.83 5.24zM8 5h8v10.17l-2-2V7h-2v2.17l-2-2V5zm8 14h-8v-1.17l2 2V19h4v-1.17l2 2V19zM0 15h2V9H0v6zm3 2h2V7H3v10zm19-8v6h2V9h-2zm-3 8h2V7h-2v10z"/></svg>`,
         trash: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>`,
         goal: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6h-5.6z"/></svg>`,
-        favorite: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27z"/></svg>`,
-        favoriteBorder: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z"/></svg>`
+        edit: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>`,
+        favorite: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`,
+        favoriteBorder: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55l-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z"/></svg>`,
+        bell: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>`
     };
 
     // --- Default Dhikr List ---
@@ -202,11 +262,11 @@ document.addEventListener('DOMContentLoaded', () => {
     {
         title: 'أذكار الصباح',
         items: [
-            { text: 'أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ\n﴿اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ...﴾ [آية الكرسي]', count: 1 },
+            { text: 'أَعُوذُ بِاللَّهِ مِنَ الشَّْطَانِ الرَّجِيمِ\n﴿اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ...﴾ [آية الكرسي]', count: 1 },
             { text: 'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ\n﴿قُلْ هُوَ اللَّهُ أَحَدٌ...﴾ [سورة الإخلاص]', count: 3 },
             { text: 'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ\n﴿قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ...﴾ [سورة الفلق]', count: 3 },
             { text: 'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ\n﴿قُلْ أَعُوذُ بِرَبِّ النَّاسِ...﴾ [سورة الناس]', count: 3 },
-            { text: 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذَا الْيَوْمِ وَخَيْرَ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذَا الْيَوْمِ وَشَرِّ مَا بَعْدَهُ، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ.', count: 1 },
+            { text: 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذَا الْيُومِ وَخَيْرَ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذَا الْيُومِ وَشَرِّ مَا بَعْدَهُ، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ.', count: 1 },
             { text: 'اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ.', count: 1 },
             { text: 'اللَّهُمَّ أَنْتَ رَبِّي لاَ إِلَهَ إِلاَّ أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لاَ يَغْفِرُ الذُّنُوبَ إِلاَّ أَنْتَ.', count: 1 },
             { text: 'اللَّهُمَّ إِنِّي أَصْبَحْتُ أُشْهِدُكَ، وَأُشْهِدُ حَمَلَةَ عَرْشِكَ، وَمَلاَئِكَتَكَ، وَجَمِيعَ خَلْقِكَ، أَنَّكَ أَنْتَ اللَّهُ لاَ إِلَهَ إِلاَّ أَنْتَ وَحْدَكَ لاَ شَرِيكَ لَكَ، وَأَنَّ مُحَمَّداً عَبْدُكَ وَرَسُولُكَ.', count: 4 },
@@ -215,7 +275,7 @@ document.addEventListener('DOMContentLoaded', () => {
             { text: 'حَسْبِيَ اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ.', count: 7 },
             { text: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي وَمَالِي، اللَّهُمَّ اسْتُرْ عَوْرَاتِي وَآمِنْ رَوْعَاتِي، اللَّهُمَّ احْفَظْنِي مِنْ بَيْنِ يَدَيَّ، وَمِنْ خَلْفِي، وَعَنْ يَمِينِي، وَعَنْ شِمَالِي، وَمِنْ فَوْقِي، وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي.', count: 1 },
             { text: 'اللَّهُمَّ عَالِمَ الْغَيْبِ وَالشَّهَادَةِ فَاطِرَ السَّمَوَاتِ وَالأَرْضِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي، وَمِنْ شَرِّ الشَّيْطَانِ وَشِرْكِهِ، وَأَنْ أَقْتَرِفَ عَلَى نَفْسِي سُوءاً، أَوْ أَجُرَّهُ إِلَى مُسْلِمٍ.', count: 1 },
-            { text: 'بِسْمِ اللَّهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الأَرْضِ وَلاَ فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ.', count: 3 },
+            { text: 'بِسْمِ اللَّهِ الَّذي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الأَرْضِ وَلاَ فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ.', count: 3 },
             { text: 'رَضِيتُ بِاللَّهِ رَبَّاً، وَبِالإِسْلاَمِ دِيناً، وَبِمُحَمَّدٍ صلى الله عليه وسلم نَبِيَّاً.', count: 3 },
             { text: 'يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ أَصْلِحْ لِي شَأْنِي كُلَّهُ وَلاَ تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ.', count: 1 },
             { text: 'أَصْبَحْنَا عَلَى فِطْرَةِ الإِسْلاَمِ، وَعَلَى كَلِمَةِ الإِخْلاَصِ، وَعَلَى دِينِ نَبِيِّنَا مُحَمَّدٍ صلى الله عليه وسلم، وَعَلَى مِلَّةِ أَبِينَا إِبْرَاهِيمَ، حَنِيفاً مُسْلِماً وَمَا كَانَ مِنَ الْمُشْرِكِينَ.', count: 1 },
@@ -224,7 +284,7 @@ document.addEventListener('DOMContentLoaded', () => {
             { text: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ.', count: 3 },
             { text: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْماً نَافِعاً، وَرِزْقاً طَيِّباً، وَعَمَلاً مُتَقَبَّلاً.', count: 1 },
             { text: 'أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ.', count: 100 },
-            { text: 'اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبَيِّنَا مُحَمَّدٍ.', count: 10 }
+            { text: 'اللَّهُمَّ صَلِّ وَسَلِِّمْ عَلَى نَبَيِّنَا مُحَمَّدٍ.', count: 10 }
         ]
     },
     {
@@ -243,7 +303,7 @@ document.addEventListener('DOMContentLoaded', () => {
             { text: 'حَسْبِيَ اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ.', count: 7 },
             { text: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي وَمَالِي، اللَّهُمَّ اسْتُرْ عَوْرَاتِي وَآمِنْ رَوْعَاتِي، اللَّهُمَّ احْفَظْنِي مِنْ بَيْنِ يَدَيَّ، وَمِنْ خَلْفِي، وَعَنْ يَمِينِي، وَعَنْ شِمَالِي، وَمِنْ فَوْقِي، وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي.', count: 1 },
             { text: 'اللَّهُمَّ عَالِمَ الْغَيْبِ وَالشَّهَادَةِ فَاطِرَ السَّمَوَاتِ وَالأَرْضِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي، وَمِنْ شَرِّ الشَّيْطَانِ وَشِرْكِهِ، وَأَنْ أَقْتَرِفَ عَلَى نَفْسِي سُوءاً، أَوْ أَجُرَّهُ إِلَى مُسْلِمٍ.', count: 1 },
-            { text: 'بِسْمِ اللَّهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الأَرْضِ وَلاَ فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ.', count: 3 },
+            { text: 'بِسْمِ اللَّهِ الَّذي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الأَرْضِ وَلاَ فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ.', count: 3 },
             { text: 'رَضِيتُ بِاللَّهِ رَبَّاً، وَبِالإِسْلاَمِ دِيناً، وَبِمُحَمَّدٍ صلى الله عليه وسلم نَبِيَّاً.', count: 3 },
             { text: 'يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ أَصْلِحْ لِي شَأْنِي كُلَّهُ وَلاَ تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ.', count: 1 },
             { text: 'أَمْسَيْنَا عَلَى فِطْرَةِ الإِسْلاَمِ، وَعَلَى كَلِمَةِ الإِخْلاَصِ، وَعَلَى دِينِ نَبِيِّنَا مُحَمَّدٍ صلى الله عليه وسلم، وَعَلَى مِلَّةِ أَبِينَا إِبْرَاهِيمَ، حَنِيفاً مُسْلِماً وَمَا كَانَ مِنَ الْمُشْرِكِينَ.', count: 1 },
@@ -251,7 +311,7 @@ document.addEventListener('DOMContentLoaded', () => {
             { text: 'لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.', count: 10 },
             { text: 'أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ.', count: 100 },
             { text: 'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ.', count: 3 },
-            { text: 'اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبَيِّنَا مُحَمَّدٍ.', count: 10 }
+            { text: 'اللَّهُمَّ صَلِّ وَسَلِِّمْ عَلَى نَبَيِّنَا مُحَمَّدٍ.', count: 10 }
         ]
     },
     {
@@ -302,7 +362,7 @@ document.addEventListener('DOMContentLoaded', () => {
     {
         title: 'دعاء دخول المنزل',
         items: [
-            { text: 'بِسْمِ اللَّهِ وَلَجْنَا، وَبِسْمِ اللَّهِ خَرَجْنَا، وَعَلَى اللَّهِ رَبِّنَا تَوَكَّلْنَا، ثُمَّ لِيُسَلِّمْ عَلَى أَهْلِهِ.', count: 1 }
+            { text: 'بِسْمِ اللَّهِ وَلَجْنَا، وَبِسْمِ اللَّهِ خَرَجْنَا، وَعَلَى اللَّهِ رَبِّنَا تَوَكَّلْنَا، ثُمَّ لِيُسَلِِّمْ عَلَى أَهْلِهِ.', count: 1 }
         ]
     },
     {
@@ -327,7 +387,7 @@ document.addEventListener('DOMContentLoaded', () => {
         title: 'أذكار الأذان',
         items: [
             { text: 'يَقُولُ مِثْلَ مَا يَقُولُ الْمُؤَذِّنُ إِلَّا فِي "حَيَّ عَلَى الصَّلَاةِ" و "حَيَّ عَلَى الْفَلَاحِ" فَيَقُولُ: "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ".', count: 1 },
-            { text: 'يَقُولُ: "وَأَنَا أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، وَأَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ، رَضِيتُ بِاللَّهِ رَبًّا، وَبِمُحَمَّدٍ رَسُولًا، وَبِالْإِسْلَامِ دِينًا" بَعْدَ تَشَهُّدِ الْمُؤَذِّنِ.', count: 1 },
+            { text: 'يَقُولُ: "وَأَنَا أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، وَأَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ، رَضِيتُ بِاللَّهِ رَبًّا، وَبِمُحَمَّدٍ رَسُولًا، وَبِالْإِسْلامِ دِينًا" bَعْدَ تَشَهُّدِ الْمُؤَذِّنِ.', count: 1 },
             { text: 'اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلَاةِ الْقَائِمَةِ، آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ.', count: 1 }
         ]
     },
@@ -356,7 +416,7 @@ document.addEventListener('DOMContentLoaded', () => {
         title: 'دعاء السجود',
         items: [
             { text: 'سُبْحَانَ رَبِّيَ الْأَعْلَى.', count: 3 },
-            { text: 'اللَّهُمَّ اغْفِرْ لِي ذَنْبِي كُلَّهُ، دِقَّهُ وَجِلَّهُ، وَأَوَّلَهُ وَآخِرَهُ، وَعَلَانِيَتَهُ وَسِرَّهُ.', count: 1 }
+            { text: 'اللَّهُمَّ اغْفِرْ لِي ذَنْبِي كُلَّهُ، dِقَّهُ وَجِلَّهُ، وَأَوَّلَهُ وَآخِرَهُ، وَعَلَانِيَتَهُ وَسِرَّهُ.', count: 1 }
         ]
     },
     {
@@ -409,6 +469,7 @@ document.addEventListener('DOMContentLoaded', () => {
     {
         title: 'دعاء صلاة الاستخارة',
         items: [
+            // Fix: Replaced unescaped single quote in "عن'ي" with the correct Arabic "عَنِّي" to fix syntax error.
             { text: 'اللَّهُمَّ إِنِّي أَسْتَخِيرُكَ بِعِلْمِكَ، وَأَسْتَقْدِرُكَ بِقُدْرَتِكَ، وَأَسْأَلُكَ مِنْ فَضْلِكَ الْعَظِيمِ، فَإِنَّكَ تَقْدِرُ وَلَا أَقْدِرُ، وَتَعْلَمُ وَلَا أَعْلَمُ، وَأَنْتَ عَلَّامُ الْغُيُوبِ، اللَّهُمَّ إِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الْأَمْرَ -وَيُسَمِّي حَاجَتَهُ- خَيْرٌ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي فَاقْدُرْهُ لِي وَيَسِّرْهُ لِي، ثُمَّ بَارِكْ لِي فِيهِ، وَإِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الْأَمْرَ شَرٌّ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي فَاصْرِفْهُ عَنِّي وَاصْرِفْنِي عَنْهُ، وَاقْدُرْ لِيَ الْخَيْرَ حَيْثُ كَانَ، ثُمَّ أَرْضِنِي بِهِ.', count: 1 }
         ]
     },
@@ -434,7 +495,7 @@ document.addEventListener('DOMContentLoaded', () => {
         title: 'دعاء الهم والحزن',
         items: [
             { text: 'اللَّهُمَّ إِنِّي عَبْدُكَ، ابْنُ عَبْدِكَ، ابْنُ أَمَتِكَ، نَاصِيَتِي بِيَدِكَ، مَاضٍ فِيَّ حُكْمُكَ، عَدْلٌ فِيَّ قَضَاؤُكَ، أَسْأَلُكَ بِكُلِّ اسْمٍ هُوَ لَكَ سَمَّيْتَ بِهِ نَفْسَكَ، أَوْ أَنْزَلْتَهُ فِي كِتَابِكَ، أَوْ عَلَّمْتَهُ أَحَدًا مِنْ خَلْقِكَ، أَوِ اسْتَأْثَرْتَ بِهِ فِي عِلْمِ الْغَيْبِ عِنْدَكَ، أَنْ تَجْعَلَ الْقُرْآنَ رَبِيعَ قَلْبِي، وَنُورَ صَدْرِي، وَجِلَاءَ حُزْنِي، وَذَهَابَ هَمِّي.', count: 1 },
-            { text: 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْبُخْلِ وَالْجُبْنِ، وَضَلَعِ الدَّيْنِ وَغَلَبَةِ الرِّجَالِ.', count: 1 }
+            { text: 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالكَسَلِ، وَالْبُخْلِ وَالْجُبْنِ، وَضَلَعِ الدَّيْنِ وَغَلَبَةِ الرِّجَالِ.', count: 1 }
         ]
     },
     {
@@ -465,6 +526,7 @@ document.addEventListener('DOMContentLoaded', () => {
     {
         title: 'دعاء دخول القرية أو المدينة',
         items: [
+            // Fix: Corrected garbled text "الْقَرْYÉ¦" to the correct Arabic "الْقَرْيَةِ".
             { text: 'اللَّهُمَّ رَبَّ السَّمَوَاتِ السَّبْعِ وَمَا أَظْلَلْنَ، وَرَبَّ الْأَرَضِينَ السَّبْعِ وَمَا أَقْلَلْنَ، وَرَبَّ الشَّيَاطِينِ وَمَا أَضْلَلْنَ، وَرَبَّ الرِّيَاحِ وَمَا ذَرَيْنَ، أَسْأَلُكَ خَيْرَ هَذِهِ الْقَرْيَةِ وَخَيْرَ أَهْلِهَا وَخَيْرَ مَا فِيهَا، وَأَعُوذُ بِكَ مِنْ شَرِّهَا وَشَرِّ أَهْلِهَا وَشَرِّ مَا فِيهَا.', count: 1 }
         ]
     },
@@ -513,6 +575,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 ];
 
+    const PAGES_PER_AMOUNT = {
+        hizb_quarter: 5,
+        hizb_half: 10,
+        hizb_three_quarters: 15,
+        juz: 20
+    };
+
     // --- State ---
     let state = {
         currentDhikr: DEFAULT_DHIKR_LIST[0],
@@ -521,11 +590,12 @@ document.addEventListener('DOMContentLoaded', () => {
         goals: {}, // { 'سبحان الله': 100 }
         stats: {}, // { '2023-10-27': { 'سبحان الله': 50, lastUpdated: 167... } }
         reminders: [], // { id: '...', dhikr: '...', time: 'HH:MM', enabled: true, lastTriggered: 'YYYY-MM-DD' }
+        quranGoals: [], // [{ id, surah, ..., reminder: { enabled, time, lastTriggered } }]
         favoriteAdhkarCategories: [], // Array of category titles: ['أذكار الصباح', ...]
         settings: {
             sound: true,
             vibration: true,
-            theme: 'dark',
+            theme: 'forest',
             notificationSound: 'ding',
             vibrationIntensity: 40,
             vibrationPatterns: {
@@ -553,11 +623,30 @@ document.addEventListener('DOMContentLoaded', () => {
     let dhikrToDelete: string | null = null;
     let dhikrToEditGoal: string | null = null;
     let reminderToDeleteId: string | null = null;
+    let quranGoalToEditId: string | null = null;
+    let quranGoalToDeleteId: string | null = null;
+    let quranGoalToLogProgressId: string | null = null;
 
     // --- Core Functions ---
 
     const getToday = () => new Date().toISOString().split('T')[0];
     
+    const getQuranGoalStatDescription = (goal) => {
+        if (!goal) return '';
+        const amountText = {
+            hizb_quarter: 'ربع حزب',
+            hizb_half: 'نصف حزب',
+            hizb_three_quarters: 'ثلاثة أرباع الحزب',
+            juz: 'جزء'
+        };
+    
+        if (goal.amountType === 'custom') {
+            return `${goal.surah ? `مراجعة سورة ${goal.surah}` : 'مراجعة'} (من ${goal.pageFrom} إلى ${goal.pageTo})`;
+        } else {
+            return `${goal.surah ? `تلاوة سورة ${goal.surah}` : 'تلاوة'} - ${amountText[goal.amountType]}`;
+        }
+    };
+
     const loadState = () => {
         const savedStateJSON = localStorage.getItem('sub7aState');
         if (savedStateJSON) {
@@ -570,7 +659,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const defaultSettings = {
                 sound: true,
                 vibration: true,
-                theme: 'dark',
+                theme: 'forest',
                 notificationSound: 'ding',
                 vibrationIntensity: 40,
                 vibrationPatterns: VIBRATION_DEFAULTS
@@ -581,6 +670,7 @@ document.addEventListener('DOMContentLoaded', () => {
             
             const mergedState = { ...state, ...savedState, settings: mergedSettings };
             mergedState.favoriteAdhkarCategories = savedState.favoriteAdhkarCategories || [];
+            mergedState.quranGoals = savedState.quranGoals || [];
             state = mergedState;
 
             state.dhikrList = finalDhikrList;
@@ -609,6 +699,28 @@ document.addEventListener('DOMContentLoaded', () => {
     const updateDhikrDisplay = () => {
         if (dhikrBackgroundText) {
             dhikrBackgroundText.textContent = state.currentDhikr;
+
+            const textElement = dhikrBackgroundText as SVGTextPathElement; 
+            const dhikrLength = state.currentDhikr.length;
+            
+            // Adjust font size dynamically to prevent long dhikr from overlapping
+            // when it wraps around the circle.
+            if (dhikrLength > 150) { // For very long text like Sayyidul Istighfar
+                textElement.style.fontSize = '12px';
+                textElement.style.letterSpacing = '-0.5px';
+            } else if (dhikrLength > 90) { 
+                textElement.style.fontSize = '14px';
+                textElement.style.letterSpacing = '-0.5px';
+            } else if (dhikrLength > 65) { // For long text like 'La ilaha illallah wahdahu...'
+                textElement.style.fontSize = '17px';
+                textElement.style.letterSpacing = '-0.5px';
+            } else if (dhikrLength > 45) { // Medium length
+                textElement.style.fontSize = '19px';
+                textElement.style.letterSpacing = '0px';
+            } else { // Short text
+                textElement.style.fontSize = '22px';
+                textElement.style.letterSpacing = '0.5px';
+            }
         }
     };
     
@@ -690,6 +802,92 @@ document.addEventListener('DOMContentLoaded', () => {
         state.stats[today].lastUpdated = Date.now();
     };
 
+    // --- Adhkar Session Logic ---
+    const renderAdhkarSession = () => {
+        if (!adhkarSessionState.isActive || !adhkarSessionState.category) return;
+
+        const category = adhkarSessionState.category;
+        const currentIndex = adhkarSessionState.currentIndex;
+        const item = category.items[currentIndex];
+
+        adhkarSessionTitle.textContent = category.title;
+        adhkarSessionTextDisplay.innerHTML = item.text.replace(/\n/g, '<br>');
+        adhkarSessionCounter.textContent = `${adhkarSessionState.currentCount} / ${item.count}`;
+
+        const progress = ((currentIndex + 1) / category.items.length) * 100;
+        adhkarSessionProgressBar.style.width = `${progress}%`;
+
+        adhkarSessionPrevButton.disabled = currentIndex === 0;
+        adhkarSessionNextButton.disabled = currentIndex === category.items.length - 1;
+    };
+    
+    const startAdhkarSession = (categoryIndex: number) => {
+        const category = FORTRESS_OF_THE_MUSLIM[categoryIndex];
+        if (!category) return;
+
+        adhkarSessionState = {
+            isActive: true,
+            category: category,
+            currentIndex: 0,
+            currentCount: 0,
+        };
+
+        closeModal(adhkarModal);
+        adhkarSessionView.classList.add('active');
+        renderAdhkarSession();
+    };
+
+    const endAdhkarSession = () => {
+        adhkarSessionState.isActive = false;
+        adhkarSessionView.classList.remove('active');
+    };
+
+    const goToNextAdhkar = () => {
+        if (!adhkarSessionState.isActive || !adhkarSessionState.category) return;
+        const category = adhkarSessionState.category;
+        if (adhkarSessionState.currentIndex < category.items.length - 1) {
+            adhkarSessionState.currentIndex++;
+            adhkarSessionState.currentCount = 0;
+            renderAdhkarSession();
+        }
+    };
+
+    const goToPrevAdhkar = () => {
+        if (!adhkarSessionState.isActive || !adhkarSessionState.category) return;
+        if (adhkarSessionState.currentIndex > 0) {
+            adhkarSessionState.currentIndex--;
+            adhkarSessionState.currentCount = 0;
+            renderAdhkarSession();
+        }
+    };
+
+    const incrementAdhkarSessionCounter = () => {
+        if (!adhkarSessionState.isActive || !adhkarSessionState.category) return;
+        const item = adhkarSessionState.category.items[adhkarSessionState.currentIndex];
+
+        adhkarSessionState.currentCount++;
+        vibrateDevice();
+        playClickSound();
+
+        if (adhkarSessionState.currentCount >= item.count) {
+            adhkarSessionState.currentCount = item.count; // Cap at max
+            vibrateDevice([100, 50, 100]); 
+            setTimeout(() => {
+                if (adhkarSessionState.currentIndex < adhkarSessionState.category.items.length - 1) {
+                    goToNextAdhkar();
+                }
+            }, 500);
+        }
+        
+        renderAdhkarSession();
+    };
+
+    adhkarSessionBackButton.addEventListener('click', endAdhkarSession);
+    adhkarSessionNextButton.addEventListener('click', goToNextAdhkar);
+    adhkarSessionPrevButton.addEventListener('click', goToPrevAdhkar);
+    adhkarSessionContent.addEventListener('click', incrementAdhkarSessionCounter);
+
+
     const incrementCounter = (event) => {
         createRipple(event);
 
@@ -723,14 +921,32 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const populateStatsDhikrSelect = () => {
+        const allStatItems = new Set(state.dhikrList);
+    
+        Object.values(state.stats).forEach(dailyStats => {
+            Object.keys(dailyStats).forEach(key => {
+                if (key !== 'lastUpdated') {
+                    allStatItems.add(key);
+                }
+            });
+        });
+    
+        const currentSelection = statsDhikrSelect.value || state.currentDhikr;
         statsDhikrSelect.innerHTML = '';
-        state.dhikrList.forEach(dhikr => {
+    
+        allStatItems.forEach(item => {
             const option = document.createElement('option');
-            option.value = dhikr;
-            option.textContent = dhikr;
+            option.value = item;
+            option.textContent = item;
             statsDhikrSelect.appendChild(option);
         });
-        statsDhikrSelect.value = state.currentDhikr;
+    
+        // Try to preserve selection
+        if (allStatItems.has(currentSelection)) {
+            statsDhikrSelect.value = currentSelection;
+        } else if (state.currentDhikr && allStatItems.has(state.currentDhikr)) {
+            statsDhikrSelect.value = state.currentDhikr;
+        }
     };
 
     // --- Drag and Drop Logic for Dhikr List ---
@@ -882,6 +1098,7 @@ document.addEventListener('DOMContentLoaded', () => {
     
         if (isFavorites) {
             // --- FAVORITES PAGE ---
+            adhkarSearchInput.style.display = 'none';
             if (state.favoriteAdhkarCategories.length === 0) {
                 adhkarListContainer.innerHTML = `<p class="no-history-message">لم تقم بإضافة أي فئة للمفضلة بعد. يمكنك إضافتها من صفحة حصن المسلم بالضغط على أيقونة النجمة بجانب العنوان.</p>`;
                 return;
@@ -915,7 +1132,24 @@ document.addEventListener('DOMContentLoaded', () => {
     
         } else {
             // --- FORTRESS OF THE MUSLIM PAGE ---
-            FORTRESS_OF_THE_MUSLIM.forEach((category, index) => {
+            adhkarSearchInput.style.display = 'block';
+            const searchTerm = adhkarSearchInput.value.trim().toLowerCase();
+            const categoriesToShow = searchTerm
+                ? FORTRESS_OF_THE_MUSLIM.filter(category => 
+                    category.title.toLowerCase().includes(searchTerm) || 
+                    category.items.some(item => item.text.toLowerCase().includes(searchTerm))
+                  )
+                : FORTRESS_OF_THE_MUSLIM;
+
+            if (categoriesToShow.length === 0) {
+                 adhkarListContainer.innerHTML = `<p class="no-history-message">لم يتم العثور على نتائج.</p>`;
+                 return;
+            }
+
+            categoriesToShow.forEach((category) => {
+                const index = FORTRESS_OF_THE_MUSLIM.findIndex(c => c.title === category.title);
+                if (index === -1) return;
+
                 const item = document.createElement('div');
                 item.className = 'adhkar-category-item';
     
@@ -996,6 +1230,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (modal === vibrationPatternModal) editingVibrationEvent = null;
         if (modal === setGoalModal) dhikrToEditGoal = null;
         if (modal === deleteReminderConfirmModal) reminderToDeleteId = null;
+        if (modal === addQuranGoalModal) quranGoalToEditId = null;
+        if (modal === deleteQuranGoalConfirmModal) quranGoalToDeleteId = null;
+        if (modal === logQuranProgressModal) quranGoalToLogProgressId = null;
     };
     
     const setupNavigation = () => {
@@ -1003,6 +1240,17 @@ document.addEventListener('DOMContentLoaded', () => {
         menuToggleButton.addEventListener('click', openSidenav);
         sidenavOverlay.addEventListener('click', closeSidenav);
         closeSidenavButton.addEventListener('click', closeSidenav);
+
+        const openQuranBrowser = () => {
+            quranIframe.src = 'https://quran.com/ar';
+            quranBrowserView.classList.add('active');
+        };
+
+        quranBrowserBackButton.addEventListener('click', () => {
+            quranBrowserView.classList.remove('active');
+            // Stop the iframe from loading content in the background
+            quranIframe.src = 'about:blank';
+        });
 
         const showAdhkarAction = () => {
             adhkarModalTitle.textContent = 'الأذكار المفضلة';
@@ -1012,6 +1260,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const showFortressAction = () => {
             adhkarModalTitle.textContent = 'حصن المسلم';
+            adhkarSearchInput.value = ''; // Clear previous search
             renderAdhkarInteractiveList(false);
             openModal(adhkarModal);
         };
@@ -1021,6 +1270,7 @@ document.addEventListener('DOMContentLoaded', () => {
             settings: () => openModal(settingsModal),
             dhikrSelect: () => openModal(dhikrListModal),
             stats: () => {
+                populateStatsDhikrSelect();
                 renderStats();
                 openModal(statsModal);
             },
@@ -1032,7 +1282,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 renderRemindersList();
                 updateRemindersPermissionStatus();
                 openModal(remindersModal);
-            }
+            },
+            quranGoals: () => {
+                renderQuranGoalsList();
+                openModal(quranGoalsModal);
+            },
         };
 
         // Assign actions to top bar buttons
@@ -1041,19 +1295,27 @@ document.addEventListener('DOMContentLoaded', () => {
         statsButton.addEventListener('click', topBarActions.stats);
         historyButton.addEventListener('click', topBarActions.history);
         remindersButton.addEventListener('click', topBarActions.reminders);
+        quranGoalsButton.addEventListener('click', topBarActions.quranGoals);
+        quranButton.addEventListener('click', openQuranBrowser);
         adhkarButton.addEventListener('click', showAdhkarAction);
 
         // Assign actions to sidenav buttons (and close sidenav)
         sidenavSettingsButton.addEventListener('click', () => { topBarActions.settings(); closeSidenav(); });
         sidenavDhikrSelectButton.addEventListener('click', () => { topBarActions.dhikrSelect(); closeSidenav(); });
         sidenavStatsButton.addEventListener('click', () => { topBarActions.stats(); closeSidenav(); });
+        sidenavQuranButton.addEventListener('click', () => {
+            openQuranBrowser();
+            closeSidenav();
+        });
         sidenavHistoryButton.addEventListener('click', () => { topBarActions.history(); closeSidenav(); });
         sidenavRemindersButton.addEventListener('click', () => { topBarActions.reminders(); closeSidenav(); });
+        sidenavQuranGoalsButton.addEventListener('click', () => { topBarActions.quranGoals(); closeSidenav(); });
         sidenavAdhkarButton.addEventListener('click', () => { showAdhkarAction(); closeSidenav(); });
         sidenavFortressButton.addEventListener('click', () => { showFortressAction(); closeSidenav(); });
+        sidenavNoticeButton.addEventListener('click', () => { openModal(noticeModal); closeSidenav(); });
     };
 
-    [closeSettingsButton, closeDhikrListButton, closeGoalModalButton, closeStatsButton, closeAdhkarButton, closeVibrationPatternModalButton, closeGeminiModalButton, closeResetConfirmModalButton, closeDeleteDhikrModalButton, closeHistoryButton, closeSetGoalModalButton, closeRemindersModalButton, closeAddReminderModalButton, closeDeleteReminderModalButton, closeHowToModalButton, closeHowToNotificationsModalButton].forEach(btn => {
+    [closeSettingsButton, closeDhikrListButton, closeGoalModalButton, closeStatsButton, closeAdhkarButton, closeVibrationPatternModalButton, closeGeminiModalButton, closeResetConfirmModalButton, closeDeleteDhikrModalButton, closeHistoryButton, closeSetGoalModalButton, closeRemindersModalButton, closeAddReminderModalButton, closeDeleteReminderModalButton, closeHowToModalButton, closeHowToNotificationsModalButton, closeNoticeModalButton, closeNoticeModalMainButton, closeClearHistoryModalButton, closeQuranGoalsModalButton, closeAddQuranGoalModalButton, closeDeleteQuranGoalModalButton, closeLogQuranProgressModalButton].forEach(btn => {
        if(btn) btn.addEventListener('click', () => {
              closeModal(btn.closest('.modal-overlay'));
         });
@@ -1181,14 +1443,19 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         statsDisplay.textContent = `الإجمالي: ${total}`;
+        
+        const isDhikr = state.dhikrList.includes(selectedDhikr);
         const goal = state.goals[selectedDhikr] || 0;
-        if (goal > 0 && selectedPeriod === 'daily') {
+
+        if (isDhikr && goal > 0 && selectedPeriod === 'daily') {
             const percentage = Math.min((total / goal) * 100, 100);
             statsChartBar.style.width = `${percentage}%`;
             statsChartLabel.textContent = `${Math.round(percentage)}%`;
             statsGoalDisplay.textContent = `الهدف اليومي: ${goal}`;
             statsGoalDisplay.style.display = 'block';
         } else {
+            // This 'else' block now handles both regular dhikr without goals,
+            // and all Quran goals, for which we won't show a progress bar.
             statsChartBar.style.width = '0%';
             statsChartLabel.textContent = '';
             statsGoalDisplay.style.display = 'none';
@@ -1256,6 +1523,164 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
 
+    // --- Reminders Logic ---
+    const updateRemindersPermissionStatus = () => {
+        if (!('Notification' in window)) {
+            remindersPermissionStatus.textContent = 'المتصفح لا يدعم الإشعارات.';
+            showHowToNotificationsButton.style.display = 'none';
+            return;
+        }
+
+        let statusText = '';
+        switch(Notification.permission) {
+            case 'granted':
+                statusText = 'تم السماح بالإشعارات.';
+                showHowToNotificationsButton.style.display = 'none';
+                break;
+            case 'denied':
+                statusText = 'تم رفض الإشعارات. يرجى تفعيلها من إعدادات المتصفح.';
+                showHowToNotificationsButton.style.display = 'block';
+                break;
+            default:
+                statusText = 'لم يتم منح إذن الإشعارات بعد.';
+                showHowToNotificationsButton.style.display = 'none';
+        }
+        remindersPermissionStatus.textContent = statusText;
+    };
+
+    const renderRemindersList = () => {
+        remindersList.innerHTML = '';
+        if (state.reminders.length === 0) {
+            remindersList.innerHTML = '<p class="no-history-message">لا توجد تذكيرات.</p>';
+            return;
+        }
+
+        state.reminders.forEach(reminder => {
+            const item = document.createElement('div');
+            item.className = 'reminder-item';
+            
+            const time = new Date();
+            const [hours, minutes] = reminder.time.split(':');
+            time.setHours(parseInt(hours), parseInt(minutes));
+            const formattedTime = time.toLocaleTimeString('ar-EG-u-nu-latn', { hour: 'numeric', minute: '2-digit', hour12: true });
+
+            item.innerHTML = `
+                <div class="reminder-info">
+                    <span class="reminder-dhikr">${reminder.dhikr}</span>
+                    <span class="reminder-time">${formattedTime}</span>
+                </div>
+                <div class="reminder-actions">
+                    <button class="icon-button delete-reminder-button" data-id="${reminder.id}" aria-label="حذف التذكير">${ICONS.trash}</button>
+                </div>
+            `;
+            remindersList.appendChild(item);
+        });
+
+        document.querySelectorAll('.delete-reminder-button').forEach(button => {
+            button.addEventListener('click', (e) => {
+                const target = e.currentTarget as HTMLButtonElement;
+                reminderToDeleteId = target.dataset.id;
+                openModal(deleteReminderConfirmModal);
+            });
+        });
+    };
+    
+    const populateReminderDhikrSelect = () => {
+        reminderDhikrSelect.innerHTML = '';
+        state.dhikrList.forEach(dhikr => {
+            const option = document.createElement('option');
+            option.value = dhikr;
+            option.textContent = dhikr;
+            reminderDhikrSelect.appendChild(option);
+        });
+    };
+
+    // --- Quran Goals Logic ---
+    const renderQuranGoalsList = () => {
+        quranGoalsListContainer.innerHTML = '';
+        if (state.quranGoals.length === 0) {
+            quranGoalsListContainer.innerHTML = '<p class="no-history-message">لم تقم بإضافة أهداف قرآنية بعد.</p>';
+            return;
+        }
+        
+        state.quranGoals.forEach(goal => {
+            const item = document.createElement('div');
+            item.className = 'quran-goal-item';
+
+            const description = getQuranGoalStatDescription(goal);
+            const totalPages = goal.amountType === 'custom'
+                ? (goal.pageTo - goal.pageFrom + 1)
+                : PAGES_PER_AMOUNT[goal.amountType] || 0;
+            const completedPages = goal.progress || 0;
+            const percentage = totalPages > 0 ? Math.min((completedPages / totalPages) * 100, 100) : 0;
+            
+            item.innerHTML = `
+                <div class="quran-goal-info">
+                    <div class="quran-goal-title-line">
+                        <p class="quran-goal-description">${description}</p>
+                        ${goal.reminder?.enabled ? `<span class="reminder-indicator">${ICONS.bell}</span>` : ''}
+                    </div>
+                    <div class="quran-goal-progress">
+                        <div class="quran-goal-progress-bar" style="width: ${percentage}%"></div>
+                    </div>
+                    <p class="quran-goal-progress-text">${completedPages} / ${totalPages} صفحات</p>
+                </div>
+                <div class="quran-goal-actions">
+                    <button class="icon-button edit-quran-goal-button" data-id="${goal.id}" aria-label="تعديل الهدف">${ICONS.edit}</button>
+                    <button class="icon-button log-progress-button" data-id="${goal.id}" aria-label="تسجيل التقدم">${ICONS.goal}</button>
+                    <button class="icon-button delete-quran-goal-button" data-id="${goal.id}" aria-label="حذف الهدف">${ICONS.trash}</button>
+                </div>
+            `;
+            quranGoalsListContainer.appendChild(item);
+        });
+
+        // Add event listeners for new buttons
+        document.querySelectorAll('.edit-quran-goal-button').forEach(button => {
+            button.addEventListener('click', (e) => {
+                const target = e.currentTarget as HTMLButtonElement;
+                const goalId = target.dataset.id;
+                const goalToEdit = state.quranGoals.find(g => g.id === goalId);
+                if (goalToEdit) {
+                    quranGoalToEditId = goalId;
+                    addQuranGoalModalTitle.textContent = 'تعديل التلاوة';
+                    quranGoalSurahInput.value = goalToEdit.surah || '';
+                    quranGoalAmountSelect.value = goalToEdit.amountType;
+                    quranGoalCustomRangeContainer.style.display = goalToEdit.amountType === 'custom' ? 'flex' : 'none';
+                    quranGoalPageFromInput.value = goalToEdit.pageFrom?.toString() || '';
+                    quranGoalPageToInput.value = goalToEdit.pageTo?.toString() || '';
+                    quranGoalPeriodSelect.value = goalToEdit.period;
+                    quranGoalReminderToggle.checked = goalToEdit.reminder?.enabled || false;
+                    quranGoalReminderTimeContainer.style.display = quranGoalReminderToggle.checked ? 'block' : 'none';
+                    quranGoalReminderTimeInput.value = goalToEdit.reminder?.time || '';
+                    openModal(addQuranGoalModal);
+                }
+            });
+        });
+
+        document.querySelectorAll('.log-progress-button').forEach(button => {
+            button.addEventListener('click', (e) => {
+                const target = e.currentTarget as HTMLButtonElement;
+                quranGoalToLogProgressId = target.dataset.id;
+                const goal = state.quranGoals.find(g => g.id === quranGoalToLogProgressId);
+                if (goal) {
+                    logQuranGoalNameDisplay.textContent = getQuranGoalStatDescription(goal);
+                    logQuranPageFromInput.value = '';
+                    logQuranPageToInput.value = '';
+                    openModal(logQuranProgressModal);
+                }
+            });
+        });
+
+        document.querySelectorAll('.delete-quran-goal-button').forEach(button => {
+            button.addEventListener('click', (e) => {
+                const target = e.currentTarget as HTMLButtonElement;
+                quranGoalToDeleteId = target.dataset.id;
+                openModal(deleteQuranGoalConfirmModal);
+            });
+        });
+    };
+
+
     // --- Vibration Pattern Logic ---
     const openVibrationPatternModal = (eventType: 'goalReached' | 'counterReset') => {
         editingVibrationEvent = eventType;
@@ -1265,330 +1690,340 @@ document.addEventListener('DOMContentLoaded', () => {
         openModal(vibrationPatternModal);
     };
 
-    const parseVibrationPattern = (input: string): number[] => input.split(',').map(s => parseInt(s.trim())).filter(n => !isNaN(n) && n >= 0);
+    const parseVibrationPattern = (input: string): number[] => input.split(',').map(s => parseInt(s.trim(), 10)).filter(n => !isNaN(n) && n >= 0);
+
+    const saveVibrationPattern = () => {
+        if (!editingVibrationEvent) return;
+        const pattern = parseVibrationPattern(vibrationPatternInput.value);
+        if (pattern.length > 0) {
+            state.settings.vibrationPatterns[editingVibrationEvent] = pattern;
+            saveState();
+        }
+        closeModal(vibrationPatternModal);
+    };
+
     setGoalVibrationButton.addEventListener('click', () => openVibrationPatternModal('goalReached'));
     setResetVibrationButton.addEventListener('click', () => openVibrationPatternModal('counterReset'));
     testVibrationPatternButton.addEventListener('click', () => {
         const pattern = parseVibrationPattern(vibrationPatternInput.value);
-        if (pattern.length > 0 && navigator.vibrate) navigator.vibrate(pattern);
+        vibrateDevice(pattern);
     });
-    saveVibrationPatternButton.addEventListener('click', () => {
-        if (editingVibrationEvent) {
-            state.settings.vibrationPatterns[editingVibrationEvent] = parseVibrationPattern(vibrationPatternInput.value);
-            saveState();
-            closeModal(vibrationPatternModal);
-        }
-    });
+    saveVibrationPatternButton.addEventListener('click', saveVibrationPattern);
     resetVibrationPatternButton.addEventListener('click', () => {
         if (editingVibrationEvent) {
-            const defaultPattern = VIBRATION_DEFAULTS[editingVibrationEvent];
-            state.settings.vibrationPatterns[editingVibrationEvent] = defaultPattern;
-            vibrationPatternInput.value = defaultPattern.join(', ');
-            saveState();
-            if (navigator.vibrate) navigator.vibrate(defaultPattern);
+            vibrationPatternInput.value = VIBRATION_DEFAULTS[editingVibrationEvent].join(', ');
         }
     });
 
-    // --- Gemini AI Functions ---
-    const createAccordionItem = (title: string, content: string, deletable: boolean = true): HTMLElement => {
-        const item = document.createElement('div');
-        item.className = 'accordion-item';
-
-        const header = document.createElement('button');
-        header.className = 'accordion-header';
-        
-        const headerTitle = document.createElement('span');
-        headerTitle.textContent = title;
-        header.appendChild(headerTitle);
-
-        if (deletable) {
-            const deleteButton = document.createElement('button');
-            deleteButton.className = 'delete-adhkar-button';
-            deleteButton.innerHTML = ICONS.trash;
-            deleteButton.setAttribute('aria-label', `حذف ${title}`);
-
-            deleteButton.addEventListener('click', (e) => {
-                e.stopPropagation(); 
-                item.remove();
-            });
-            header.appendChild(deleteButton);
-        }
-
-        const contentDiv = document.createElement('div');
-        contentDiv.className = 'accordion-content';
-        const paragraph = document.createElement('p');
-        paragraph.textContent = content;
-        contentDiv.appendChild(paragraph);
-
-        item.appendChild(header);
-        item.appendChild(contentDiv);
-        
-        header.addEventListener('click', (e) => {
-             const deleteBtn = header.querySelector('.delete-adhkar-button');
-             if (!deleteBtn || (e.target !== deleteBtn && !deleteBtn.contains(e.target as Node))) {
-                const currentContent = header.nextElementSibling as HTMLElement;
-                header.classList.toggle('active');
-                if (currentContent.style.maxHeight) {
-                    currentContent.style.maxHeight = null;
-                } else {
-                    currentContent.style.maxHeight = currentContent.scrollHeight + "px";
-                }
-            }
-        });
-
-        return item;
-    };
-
-    const generateDhikrSuggestions = async () => {
-        const theme = geminiPromptInput.value.trim();
-        if (!theme) {
-            geminiResultsContainer.textContent = 'الرجاء إدخال موضوع للبحث.';
-            return;
-        }
-        geminiGenerateButton.disabled = true;
-        geminiButtonText.style.display = 'none';
-        geminiLoader.style.display = 'block';
-        geminiResultsContainer.innerHTML = '';
-        
-        const contents = `Generate 3 to 5 short, authentic dhikr or supplications in Arabic related to the theme: "${theme}". They should be suitable for repetition.`;
-        const responseSchema = {
-            type: Type.OBJECT,
-            properties: {
-                suggestions: {
-                    type: Type.ARRAY,
-                    description: "List of 3 to 5 short, authentic dhikr in Arabic.",
-                    items: {
-                        type: Type.STRING,
-                        description: "A single dhikr phrase."
-                    }
-                }
-            }
-        };
-
-        try {
-            const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
-            const response = await ai.models.generateContent({
-                model: "gemini-2.5-flash",
-                contents: contents,
-                config: {
-                    responseMimeType: "application/json",
-                    responseSchema: responseSchema
-                }
-            });
-            
-            // Robust JSON parsing
-            let textResponse = response.text.trim();
-            if (textResponse.startsWith('```json')) {
-                textResponse = textResponse.slice(7, -3);
-            } else if (textResponse.startsWith('```')) {
-                 textResponse = textResponse.slice(3, -3);
-            }
-
-            const result = JSON.parse(textResponse);
-            if (result.suggestions && result.suggestions.length > 0) {
-                renderAiSuggestions(result.suggestions);
-            } else {
-                geminiResultsContainer.textContent = 'لم يتم العثور على اقتراحات. حاول موضوعًا آخر.';
-            }
-        } catch (error) {
-            console.error("Error generating suggestions:", error);
-            geminiResultsContainer.textContent = 'حدث خطأ أثناء توليد الاقتراحات. يرجى المحاولة مرة أخرى.';
-        } finally {
-            geminiGenerateButton.disabled = false;
-            geminiButtonText.style.display = 'inline';
-            geminiLoader.style.display = 'none';
-        }
-    };
-
-    const renderAiSuggestions = (suggestions: any[]) => {
-        geminiResultsContainer.innerHTML = '';
-        suggestions.forEach(suggestion => {
-            const item = document.createElement('div');
-            item.className = 'gemini-result-item';
-            const text = document.createElement('p');
-            
-            const dhikrText = suggestion;
-            text.textContent = dhikrText;
-
-            const addButton = document.createElement('button');
-            addButton.textContent = 'إضافة';
-            addButton.className = 'add-suggestion-button';
-
-            if (state.dhikrList.includes(dhikrText)) {
-                addButton.disabled = true;
-                addButton.textContent = 'مُضاف';
-            }
-            
-            addButton.onclick = () => {
-                if (!state.dhikrList.includes(dhikrText)) {
-                    state.dhikrList.push(dhikrText);
-                    populateStatsDhikrSelect();
-                    renderDhikrList();
-                    saveState();
-                    addButton.disabled = true;
-                    addButton.textContent = 'تمت الإضافة';
-                }
-            };
-            item.appendChild(text);
-            item.appendChild(addButton);
-            geminiResultsContainer.appendChild(item);
-        });
-    };
-
-    // --- Reminders Logic ---
-    const playNotificationSound = () => {
-        const soundName = state.settings.notificationSound;
-        if (soundName === 'none') return;
-
-        const sound = notificationSounds[soundName];
-        if (sound) {
-            sound.currentTime = 0;
-            const promise = sound.play();
-            if (promise !== undefined) {
-                promise.catch(error => {
-                    if (error.name !== 'NotAllowedError') {
-                        console.error("Error playing notification sound:", error);
-                    }
-                });
-            }
+    // --- Gemini AI Logic ---
+    let ai;
+    const initializeAI = () => {
+        if (process.env.API_KEY) {
+            ai = new GoogleGenAI({apiKey: process.env.API_KEY});
+        } else {
+            console.warn("Gemini API Key not found. AI features will be disabled.");
+            if (aiSuggestButton) aiSuggestButton.style.display = 'none';
         }
     };
     
-    const updateRemindersPermissionStatus = () => {
-        if (!remindersPermissionStatus) return;
-        showHowToNotificationsButton.style.display = 'none'; // Hide by default
+    if (aiSuggestButton) {
+        aiSuggestButton.addEventListener('click', () => {
+            geminiModalTitle.textContent = 'اقتراح أذكار بالذكاء الاصطناعي';
+            geminiPromptInput.placeholder = 'مثال: أذكار للشعور بالطمأنينة';
+            geminiResultsContainer.innerHTML = '';
+            geminiPromptInput.value = '';
+            openModal(geminiModal);
+        });
+    }
 
+    if (geminiGenerateButton) {
+        geminiGenerateButton.addEventListener('click', async () => {
+            if (!ai) {
+                geminiResultsContainer.innerHTML = '<p class="gemini-error">AI service is not initialized. Check API Key.</p>';
+                return;
+            }
+            const userPrompt = geminiPromptInput.value.trim();
+            if (!userPrompt) return;
+    
+            geminiGenerateButton.disabled = true;
+            geminiButtonText.textContent = 'جاري الإنشاء...';
+            geminiLoader.style.display = 'block';
+            geminiResultsContainer.innerHTML = '';
+    
+            try {
+                const prompt = `Based on the user's request for "${userPrompt}", generate 3 short, authentic Islamic dhikr (invocations or remembrances of Allah) in Arabic. For each dhikr, provide a brief description of its purpose or benefit. The output must be a JSON array of objects, where each object has "dhikr" and "benefit" keys. Example: [{"dhikr": "سبحان الله", "benefit": "Glorifies Allah and is light on the tongue."}]`;
+                
+                const response = await ai.models.generateContent({
+                    model: 'gemini-2.5-flash',
+                    contents: prompt,
+                    config: {
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: Type.ARRAY,
+                            items: {
+                                type: Type.OBJECT,
+                                properties: {
+                                    dhikr: { type: Type.STRING },
+                                    benefit: { type: Type.STRING }
+                                }
+                            }
+                        }
+                    }
+                });
+    
+                let jsonStr = response.text.trim();
+                const suggestions = JSON.parse(jsonStr);
+    
+                suggestions.forEach(suggestion => {
+                    const card = document.createElement('div');
+                    card.className = 'gemini-result-card';
+                    card.innerHTML = `
+                        <p class="gemini-dhikr">${suggestion.dhikr}</p>
+                        <p class="gemini-benefit">${suggestion.benefit}</p>
+                        <button class="add-dhikr-from-ai-button">إضافة للقائمة</button>
+                    `;
+                    geminiResultsContainer.appendChild(card);
+    
+                    card.querySelector('.add-dhikr-from-ai-button').addEventListener('click', () => {
+                        const newDhikr = suggestion.dhikr;
+                        if (newDhikr && !state.dhikrList.includes(newDhikr)) {
+                            state.dhikrList.push(newDhikr);
+                            saveState();
+                            renderDhikrList();
+                            populateStatsDhikrSelect();
+                            // Maybe show a small confirmation message
+                            const btn = card.querySelector('.add-dhikr-from-ai-button') as HTMLButtonElement;
+                            btn.textContent = 'تمت الإضافة!';
+                            btn.disabled = true;
+                        }
+                    });
+                });
+    
+            } catch (error) {
+                console.error("Gemini AI Error:", error);
+                geminiResultsContainer.innerHTML = `<p class="gemini-error">حدث خطأ أثناء إنشاء الاقتراحات. يرجى المحاولة مرة أخرى.</p>`;
+            } finally {
+                geminiGenerateButton.disabled = false;
+                geminiButtonText.textContent = 'إنشاء';
+                geminiLoader.style.display = 'none';
+            }
+        });
+    }
+
+    // --- Reminder Check Loop ---
+    const checkReminders = () => {
+        const now = new Date();
+        const today = getToday();
+        const currentTime = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+
+        state.reminders.forEach(reminder => {
+            if (reminder.enabled && reminder.time === currentTime && reminder.lastTriggered !== today) {
+                if (Notification.permission === 'granted') {
+                    const notificationSoundName = state.settings.notificationSound;
+                    // FIX: Cast to 'any' to allow the 'vibrate' property, which is supported
+                    // by some browsers but not in the default TS NotificationOptions type.
+                    new Notification('تذكير بالذكر', {
+                        body: `حان الآن وقت ${reminder.dhikr}`,
+                        icon: 'icon.svg',
+                        vibrate: [200, 100, 200],
+                        silent: notificationSoundName !== 'none',
+                    } as any);
+                    if (notificationSoundName !== 'none' && notificationSounds[notificationSoundName]) {
+                        notificationSounds[notificationSoundName].play().catch(e => console.error("Error playing notification sound:", e));
+                    }
+                    reminder.lastTriggered = today;
+                    saveState();
+                }
+            }
+        });
+        
+        state.quranGoals.forEach(goal => {
+            if (goal.reminder?.enabled && goal.reminder.time === currentTime && goal.reminder.lastTriggered !== today) {
+                 if (Notification.permission === 'granted') {
+                    const notificationSoundName = state.settings.notificationSound;
+                    const description = getQuranGoalStatDescription(goal);
+                    // FIX: Cast to 'any' to allow the 'vibrate' property, which is supported
+                    // by some browsers but not in the default TS NotificationOptions type.
+                    new Notification('تذكير بالتلاوة', {
+                        body: `حان وقت وردك: ${description}`,
+                        icon: 'icon.svg',
+                        vibrate: [200, 100, 200],
+                        silent: notificationSoundName !== 'none',
+                    } as any);
+                    if (notificationSoundName !== 'none' && notificationSounds[notificationSoundName]) {
+                        notificationSounds[notificationSoundName].play().catch(e => console.error("Error playing notification sound:", e));
+                    }
+                    goal.reminder.lastTriggered = today;
+                    saveState();
+                }
+            }
+        });
+    };
+
+    // --- General Event Listeners ---
+    counterWrapper.addEventListener('click', incrementCounter);
+    resetButton.addEventListener('click', () => openModal(resetConfirmModal));
+    resetConfirmYesButton.addEventListener('click', () => {
+        resetCounter();
+        closeModal(resetConfirmModal);
+    });
+    resetConfirmNoButton.addEventListener('click', () => closeModal(resetConfirmModal));
+    closeSetGoalModalButton.addEventListener('click', () => closeModal(setGoalModal));
+    adhkarSearchInput.addEventListener('input', () => renderAdhkarInteractiveList(false));
+    clearHistoryButton.addEventListener('click', () => openModal(clearHistoryConfirmModal));
+    clearHistoryYesButton.addEventListener('click', () => {
+        state.stats = {};
+        saveState();
+        renderHistory();
+        renderStats();
+        closeModal(clearHistoryConfirmModal);
+    });
+    clearHistoryNoButton.addEventListener('click', () => closeModal(clearHistoryConfirmModal));
+
+    // --- Quran Goals & Reminders Event Listeners ---
+    
+    // Quran Goals
+    addNewQuranGoalButton.addEventListener('click', () => {
+        quranGoalToEditId = null;
+        addQuranGoalModalTitle.textContent = 'إضافة تلاوة جديدة';
+        quranGoalSurahInput.value = '';
+        quranGoalAmountSelect.value = 'hizb_quarter';
+        quranGoalCustomRangeContainer.style.display = 'none';
+        quranGoalPageFromInput.value = '';
+        quranGoalPageToInput.value = '';
+        quranGoalPeriodSelect.value = 'daily';
+        quranGoalReminderToggle.checked = false;
+        quranGoalReminderTimeContainer.style.display = 'none';
+        quranGoalReminderTimeInput.value = '';
+        openModal(addQuranGoalModal);
+    });
+
+    quranGoalAmountSelect.addEventListener('change', () => {
+        quranGoalCustomRangeContainer.style.display = quranGoalAmountSelect.value === 'custom' ? 'flex' : 'none';
+    });
+
+    quranGoalReminderToggle.addEventListener('change', () => {
+        quranGoalReminderTimeContainer.style.display = quranGoalReminderToggle.checked ? 'block' : 'none';
+    });
+    
+    saveQuranGoalButton.addEventListener('click', () => {
+        if (quranGoalAmountSelect.value === 'custom' && (!quranGoalPageFromInput.value || !quranGoalPageToInput.value)) {
+            alert('يرجى إدخال بداية ونهاية الصفحات للهدف المخصص.');
+            return;
+        }
+        if (quranGoalReminderToggle.checked && !quranGoalReminderTimeInput.value) {
+            alert('يرجى تحديد وقت للتذكير.');
+            return;
+        }
+
+        const existingGoal = quranGoalToEditId ? state.quranGoals.find(g => g.id === quranGoalToEditId) : null;
+        let lastTriggered = null;
+        if (existingGoal && existingGoal.reminder?.time === quranGoalReminderTimeInput.value) {
+            lastTriggered = existingGoal.reminder.lastTriggered;
+        }
+
+        const goalData = {
+            surah: quranGoalSurahInput.value.trim(),
+            amountType: quranGoalAmountSelect.value,
+            pageFrom: parseInt(quranGoalPageFromInput.value) || null,
+            pageTo: parseInt(quranGoalPageToInput.value) || null,
+            period: quranGoalPeriodSelect.value,
+            reminder: {
+                enabled: quranGoalReminderToggle.checked,
+                time: quranGoalReminderTimeInput.value,
+                lastTriggered: lastTriggered
+            }
+        };
+
+        if (quranGoalToEditId) {
+            // Editing existing goal
+            const goalIndex = state.quranGoals.findIndex(g => g.id === quranGoalToEditId);
+            if (goalIndex > -1) {
+                state.quranGoals[goalIndex] = { 
+                    ...state.quranGoals[goalIndex],
+                    ...goalData 
+                };
+            }
+        } else {
+            // Creating new goal
+            const newGoal = {
+                id: `quran_${Date.now()}`,
+                progress: 0,
+                ...goalData
+            };
+            state.quranGoals.push(newGoal);
+        }
+        
+        quranGoalToEditId = null; // Reset after saving
+        saveState();
+        renderQuranGoalsList();
+        closeModal(addQuranGoalModal);
+    });
+
+    deleteQuranGoalYesButton.addEventListener('click', () => {
+        if (!quranGoalToDeleteId) return;
+        state.quranGoals = state.quranGoals.filter(g => g.id !== quranGoalToDeleteId);
+        quranGoalToDeleteId = null;
+        saveState();
+        renderQuranGoalsList();
+        closeModal(deleteQuranGoalConfirmModal);
+    });
+    
+    logQuranProgressSaveButton.addEventListener('click', () => {
+        if (!quranGoalToLogProgressId) return;
+        const pageFrom = parseInt(logQuranPageFromInput.value);
+        const pageTo = parseInt(logQuranPageToInput.value);
+
+        if (isNaN(pageFrom) || isNaN(pageTo) || pageTo < pageFrom) {
+            alert('يرجى إدخال نطاق صفحات صحيح.');
+            return;
+        }
+
+        const goal = state.quranGoals.find(g => g.id === quranGoalToLogProgressId);
+        if (goal) {
+            const pagesRead = pageTo - pageFrom + 1;
+            goal.progress = (goal.progress || 0) + pagesRead;
+        }
+        
+        saveState();
+        renderQuranGoalsList();
+        closeModal(logQuranProgressModal);
+    });
+
+    logQuranProgressCancelButton.addEventListener('click', () => closeModal(logQuranProgressModal));
+
+    // Reminders
+    addReminderButton.addEventListener('click', async () => {
         if (!('Notification' in window)) {
-            remindersPermissionStatus.textContent = 'متصفحك لا يدعم الإشعارات.';
-            remindersPermissionStatus.className = 'setting-note danger-note';
+            alert('هذا المتصفح لا يدعم الإشعارات.');
             return;
         }
-
-        switch (Notification.permission) {
-            case 'granted':
-                remindersPermissionStatus.textContent = 'الإشعارات مفعّلة وجاهزة للعمل.';
-                remindersPermissionStatus.className = 'setting-note success-note';
-                break;
-            case 'denied':
-                remindersPermissionStatus.textContent = 'الإشعارات محظورة. يرجى تفعيلها من إعدادات المتصفح.';
-                remindersPermissionStatus.className = 'setting-note danger-note';
-                showHowToNotificationsButton.style.display = 'block';
-                break;
-            case 'default':
-                remindersPermissionStatus.textContent = 'سيتم طلب الإذن عند حفظ أول تذكير.';
-                remindersPermissionStatus.className = 'setting-note';
-                break;
+        if (Notification.permission === 'default') {
+            await Notification.requestPermission();
         }
-    };
-
-    const renderRemindersList = () => {
-        remindersList.innerHTML = '';
-        if (state.reminders.length === 0) {
-            remindersList.innerHTML = `<p class="no-history-message">لا توجد تذكيرات حاليًا.</p>`;
-            return;
+        updateRemindersPermissionStatus();
+        if (Notification.permission !== 'granted') {
+             openModal(howToNotificationsModal);
+             return;
         }
-
-        state.reminders.sort((a, b) => a.time.localeCompare(b.time)).forEach(reminder => {
-            const item = document.createElement('div');
-            item.className = 'reminder-item';
-
-            const info = document.createElement('div');
-            info.className = 'reminder-info';
-            info.innerHTML = `
-                <div class="reminder-dhikr">${reminder.dhikr}</div>
-                <div class="reminder-time">${reminder.time}</div>
-            `;
-
-            const toggleLabel = document.createElement('label');
-            toggleLabel.className = 'toggle-switch';
-            const toggleInput = document.createElement('input');
-            toggleInput.type = 'checkbox';
-            toggleInput.checked = reminder.enabled;
-            toggleInput.onchange = () => {
-                reminder.enabled = toggleInput.checked;
-                saveState();
-            };
-            const slider = document.createElement('span');
-            slider.className = 'slider';
-            toggleLabel.appendChild(toggleInput);
-            toggleLabel.appendChild(slider);
-
-            const deleteButton = document.createElement('button');
-            deleteButton.className = 'delete-reminder-button';
-            deleteButton.innerHTML = ICONS.trash;
-            deleteButton.setAttribute('aria-label', `حذف تذكير ${reminder.dhikr}`);
-            deleteButton.onclick = () => {
-                reminderToDeleteId = reminder.id;
-                openModal(deleteReminderConfirmModal);
-            };
-
-            item.appendChild(info);
-            item.appendChild(toggleLabel);
-            item.appendChild(deleteButton);
-            remindersList.appendChild(item);
-        });
-    };
-
-    addReminderButton.addEventListener('click', () => {
-        reminderDhikrSelect.innerHTML = '';
-        state.dhikrList.forEach(dhikr => {
-            const option = document.createElement('option');
-            option.value = dhikr;
-            option.textContent = dhikr;
-            reminderDhikrSelect.appendChild(option);
-        });
-        reminderTimeInput.value = new Date().toTimeString().substring(0, 5);
+        populateReminderDhikrSelect();
+        reminderTimeInput.value = '';
         openModal(addReminderModal);
     });
 
     saveReminderButton.addEventListener('click', () => {
         const dhikr = reminderDhikrSelect.value;
         const time = reminderTimeInput.value;
-    
         if (!dhikr || !time) {
+            alert('يرجى اختيار الذكر وتحديد الوقت.');
             return;
         }
-    
-        // Save the reminder immediately and close the modal for instant user feedback.
-        state.reminders.push({
-            id: Date.now().toString(),
-            dhikr,
-            time,
-            enabled: true,
-            lastTriggered: null
-        });
+        state.reminders.push({ id: `reminder_${Date.now()}`, dhikr, time, enabled: true, lastTriggered: null });
         saveState();
         renderRemindersList();
         closeModal(addReminderModal);
-    
-        // Now, handle notification permissions in a non-blocking way.
-        if ('Notification' in window) {
-            // If permission is not determined, request it.
-            if (Notification.permission === 'default') {
-                Notification.requestPermission().then(permission => {
-                    updateRemindersPermissionStatus(); // Update status text in the main reminders modal
-                    if (permission === 'denied') {
-                        // Use a timeout to ensure the alert doesn't block the UI thread
-                        // while the modal is closing, providing a smoother experience.
-                        setTimeout(() => {
-                            alert('تم رفض إذن الإشعارات. لن تتمكن من تلقي التذكيرات إلا بعد تمكينها من إعدادات المتصفح.');
-                        }, 500);
-                    }
-                });
-            } else if (Notification.permission === 'denied') {
-                // If permission is already denied, gently inform the user.
-                setTimeout(() => {
-                    alert('تم رفض إذن الإشعارات. لن تتمكن من تلقي التذكيرات إلا بعد تمكينها من إعدادات المتصفح.');
-                }, 500);
-            }
-        } else {
-            // If notifications aren't supported at all.
-            setTimeout(() => {
-                alert('للأسف، متصفحك لا يدعم خاصية الإشعارات.');
-            }, 500);
-        }
     });
-    
+
     deleteReminderYesButton.addEventListener('click', () => {
         if (!reminderToDeleteId) return;
         state.reminders = state.reminders.filter(r => r.id !== reminderToDeleteId);
@@ -1598,211 +2033,17 @@ document.addEventListener('DOMContentLoaded', () => {
         closeModal(deleteReminderConfirmModal);
     });
 
-    deleteReminderNoButton.addEventListener('click', () => closeModal(deleteReminderConfirmModal));
-
-    const checkReminders = () => {
-        if (!('Notification' in window) || Notification.permission !== 'granted') {
-            return;
-        }
-
-        const now = new Date();
-        const todayStr = getToday();
-        let stateChanged = false;
-
-        state.reminders.forEach(reminder => {
-            // Skip if disabled or already triggered today
-            if (!reminder.enabled || reminder.lastTriggered === todayStr) {
-                return;
-            }
-
-            const [hours, minutes] = reminder.time.split(':').map(Number);
-            
-            // Create a Date object for today's reminder time
-            const reminderDate = new Date();
-            reminderDate.setHours(hours, minutes, 0, 0);
-
-            // Check if the reminder time for today has passed and it hasn't been triggered
-            if (reminderDate <= now) {
-                 new Notification('حان وقت الذكر', {
-                    body: `لا تنس وردك: ${reminder.dhikr}`,
-                    tag: `reminder-${reminder.id}`
-                });
-                playNotificationSound();
-                reminder.lastTriggered = todayStr;
-                stateChanged = true;
-            }
-        });
-
-        if (stateChanged) {
-            saveState();
-        }
-    };
-    
-    // --- Adhkar Session Logic ---
-
-    const startAdhkarSession = (categoryIndex: number) => {
-        const category = FORTRESS_OF_THE_MUSLIM[categoryIndex];
-        if (!category || !category.items || category.items.length === 0) return;
-
-        adhkarSessionState = {
-            isActive: true,
-            category: category,
-            currentIndex: 0,
-            currentCount: 0,
-        };
-        
-        closeModal(adhkarModal);
-        adhkarSessionView.classList.add('active');
-        renderCurrentAdhkarInSession();
-    };
-
-    const endAdhkarSession = () => {
-        adhkarSessionView.classList.remove('active');
-        adhkarSessionState.isActive = false;
-        openModal(adhkarModal);
-    };
-
-    const renderCurrentAdhkarInSession = () => {
-        if (!adhkarSessionState.isActive) return;
-
-        const category = adhkarSessionState.category;
-        const currentIndex = adhkarSessionState.currentIndex;
-        const currentDhikr = category.items[currentIndex];
-
-        adhkarSessionTitle.textContent = category.title;
-        adhkarSessionTextDisplay.innerHTML = currentDhikr.text.replace(/\n/g, '<br>');
-        adhkarSessionTextDisplay.parentElement.scrollTop = 0; // Scroll to top
-        
-        adhkarSessionCounter.textContent = `${adhkarSessionState.currentCount} / ${currentDhikr.count}`;
-
-        // Update overall progress bar
-        const progress = ((currentIndex + (adhkarSessionState.currentCount / currentDhikr.count)) / category.items.length) * 100;
-        adhkarSessionProgressBar.style.width = `${progress}%`;
-
-        // Update nav buttons
-        adhkarSessionPrevButton.disabled = currentIndex === 0;
-        adhkarSessionNextButton.disabled = currentIndex === category.items.length - 1;
-    };
-
-    const handleAdhkarSessionClick = () => {
-        if (!adhkarSessionState.isActive) return;
-
-        const currentDhikrItem = adhkarSessionState.category.items[adhkarSessionState.currentIndex];
-        
-        // Clean up the text to get a canonical version for tracking
-        const dhikrToRecord = currentDhikrItem.text
-            .replace(/\[.*?\]/g, '') // Remove bracketed references like [آية الكرسي]
-            .replace(/\n/g, ' ')      // Replace newlines with spaces
-            .replace(/\s+/g, ' ')     // Collapse multiple spaces
-            .trim();
-
-        // Ensure the dhikr exists in the main list before recording
-        if (dhikrToRecord && !state.dhikrList.includes(dhikrToRecord)) {
-            state.dhikrList.push(dhikrToRecord);
-            populateStatsDhikrSelect(); // Keep stats dropdown UI in sync
-        }
-
-        // Record the increment in stats and history
-        recordDhikrIncrement(dhikrToRecord);
-
-        playClickSound();
-        vibrateDevice();
-
-        adhkarSessionState.currentCount++;
-        const currentDhikr = adhkarSessionState.category.items[adhkarSessionState.currentIndex];
-
-        if (adhkarSessionState.currentCount >= currentDhikr.count) {
-            // Completed
-            vibrateDevice(state.settings.vibrationPatterns.goalReached);
-            setTimeout(goToNextDhikr, 400); // Wait a bit before auto-advancing
-        }
-
-        renderCurrentAdhkarInSession();
-        saveState(); // Save state after each count to ensure data is not lost
-    };
-    
-    const goToNextDhikr = () => {
-        if (!adhkarSessionState.isActive) return;
-        const category = adhkarSessionState.category;
-
-        if (adhkarSessionState.currentIndex < category.items.length - 1) {
-            adhkarSessionState.currentIndex++;
-            adhkarSessionState.currentCount = 0;
-            renderCurrentAdhkarInSession();
-        } else {
-            // Last dhikr completed
-            openModal(goalReachedModal); // Can reuse this modal
-            endAdhkarSession();
-        }
-    };
-
-    const goToPrevDhikr = () => {
-        if (!adhkarSessionState.isActive) return;
-
-        if (adhkarSessionState.currentIndex > 0) {
-            adhkarSessionState.currentIndex--;
-            adhkarSessionState.currentCount = 0;
-            renderCurrentAdhkarInSession();
-        }
-    };
-
-
-    // --- Main Event Listeners ---
-    counterWrapper.addEventListener('click', incrementCounter);
-    counterWrapper.addEventListener('touchstart', (e) => {
-        e.preventDefault();
-        incrementCounter(e);
-    }, { passive: false });
-    resetButton.addEventListener('click', (e) => {
-        e.stopPropagation();
-        openModal(resetConfirmModal);
-    });
-    resetConfirmYesButton.addEventListener('click', () => {
-        resetCounter();
-        closeModal(resetConfirmModal);
-    });
-    resetConfirmNoButton.addEventListener('click', () => closeModal(resetConfirmModal));
-    
-    aiSuggestButton.addEventListener('click', () => {
-        geminiModalTitle.textContent = 'اقتراح ذكر بالذكاء الاصطناعي';
-        geminiPromptInput.placeholder = 'اكتب الموضوع هنا... (مثال: للرزق)';
-        geminiPromptInput.value = '';
-        geminiResultsContainer.innerHTML = '';
-        openModal(geminiModal);
-    });
-
-    geminiGenerateButton.addEventListener('click', generateDhikrSuggestions);
-    
     showHowToNotificationsButton.addEventListener('click', () => {
         openModal(howToNotificationsModal);
     });
 
-    notificationSoundSelect.addEventListener('change', () => {
-        state.settings.notificationSound = notificationSoundSelect.value;
-        playNotificationSound(); // Play a preview
-        saveState();
-    });
-
-    vibrationIntensitySlider.addEventListener('input', () => {
-        const intensity = parseInt(vibrationIntensitySlider.value, 10);
-        state.settings.vibrationIntensity = intensity;
-        if (intensity > 0) {
-             navigator.vibrate?.(intensity);
-        }
-        saveState();
-    });
-
-    // Adhkar Session Listeners
-    adhkarSessionBackButton.addEventListener('click', endAdhkarSession);
-    adhkarSessionNextButton.addEventListener('click', goToNextDhikr);
-    adhkarSessionPrevButton.addEventListener('click', goToPrevDhikr);
-    adhkarSessionContent.addEventListener('click', handleAdhkarSessionClick);
-
-    // --- Initialization ---
+    // --- Final Initialization ---
     loadState();
     initializeUI();
     setupNavigation();
-    checkReminders(); // Run once on load to catch up.
-    setInterval(checkReminders, 30000); // Check every 30 seconds.
-    setInterval(saveState, 30000); // Auto-save state every 30 seconds for robustness.
+    initializeAI();
+
+    // Start reminder check loop (checks every 30 seconds)
+    setInterval(checkReminders, 30 * 1000);
+    checkReminders(); // Initial check on load
 });
