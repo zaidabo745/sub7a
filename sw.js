@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sub7a-cache-v1';
+const CACHE_NAME = 'sub7a-cache-v2';
 const urlsToCache = [
   '/',
   '/index.html',
